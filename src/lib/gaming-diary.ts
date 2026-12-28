@@ -57,7 +57,7 @@ export function averageScore(entry: GameEntry): number {
   return values.reduce((sum, v) => sum + v, 0) / values.length;
 }
 
-function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
+export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
   if (typeof raw.id !== "string") return null;
   if (typeof raw.title !== "string" || raw.title.trim() === "") return null;
   const status = STATUSES.find((s) => s.value === raw.status)?.value ?? "playing";
@@ -202,6 +202,32 @@ function commit(next: GameEntry[]): void {
 
 export function addEntry(entry: GameEntry): void {
   commit([entry, ...currentEntries()]);
+}
+
+export type ImportMode = "merge" | "replace";
+
+export interface ImportApplyResult {
+  added: number;
+  skipped: number;
+}
+
+/**
+ * Применяет импортированный список игр к дневнику.
+ * mode "merge" — добавить новые записи (по совпадению id дубликаты пропускаются);
+ * mode "replace" — полностью заменить содержимое дневника.
+ */
+export function importEntries(
+  imported: GameEntry[],
+  mode: ImportMode
+): ImportApplyResult {
+  if (mode === "replace") {
+    commit(imported);
+    return { added: imported.length, skipped: 0 };
+  }
+  const existingIds = new Set(currentEntries().map((e) => e.id));
+  const fresh = imported.filter((e) => !existingIds.has(e.id));
+  commit([...fresh, ...currentEntries()]);
+  return { added: fresh.length, skipped: imported.length - fresh.length };
 }
 
 export function updateEntry(entry: GameEntry): void {

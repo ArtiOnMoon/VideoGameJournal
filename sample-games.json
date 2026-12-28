@@ -1,0 +1,43 @@
+[
+  {
+    "title": "Hades",
+    "status": "completed",
+    "platform": "pc",
+    "hours": 45.5,
+    "date": "2026-11-02T20:00:00.000Z",
+    "scores": { "gameplay": 10, "story": 8, "graphics": 9, "sound": 10, "atmosphere": 9, "replay": 10 },
+    "review": "Идеальный рогалик: каждая попытка двигает сюжет, билды собираются сами собой.",
+    "pros": ["Бой и ощущение удара", "Сюжет вплетён в реиграбельность"],
+    "cons": ["К концу билды повторяются"],
+    "tags": ["roguelike", "Supergiant Games"],
+    "favorite": true,
+    "cover": null,
+    "description": null
+  },
+  {
+    "name": "Цивилизация 5",
+    "status": "пройдена",
+    "platform": "пк",
+    "score": 8.4,
+    "hours": 210,
+    "tags": ["стратегия"],
+    "review": "Классика «ещё один ход»."
+  },
+  {
+    "title": "The Legend of Zelda: Breath of the Wild",
+    "status": "играю",
+    "platform": "switch",
+    "hours": 12,
+    "scores": { "gameplay": 9, "story": 7, "graphics": 9, "sound": 8, "atmosphere": 10, "replay": 7 },
+    "tags": ["открытый мир", "nintendo"],
+    "favorite": false
+  },
+  {
+    "title": "Kerbal Space Program",
+    "status": "dropped",
+    "platform": "pc",
+    "hours": 6,
+    "score": 7,
+    "tags": ["симулятор", "космос"]
+  }
+]

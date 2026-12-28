@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Gamepad2, Plus } from "lucide-react";
+import { Gamepad2, Plus, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +39,7 @@ import {
   type EntryFormValues,
 } from "./entry-form";
 import { StatsDashboard } from "./stats-dashboard";
+import { ImportDialog } from "./import-dialog";
 import {
   addEntry,
   computeStats,
@@ -46,10 +47,12 @@ import {
   ensureTestEntry,
   getEntriesSnapshot,
   getServerEntriesSnapshot,
+  importEntries,
   newEntry,
   subscribeEntries,
   toggleEntryFavorite,
   updateEntry,
+  type ImportMode,
 } from "@/lib/gaming-diary";
 import type { GameEntry } from "@/lib/gaming-diary-types";
 
@@ -69,6 +72,7 @@ export function GamingDiaryApp() {
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [dialog, setDialog] = useState<DialogState>({ mode: "closed" });
   const [formValues, setFormValues] = useState<EntryFormValues | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
 
   useEffect(() => {
     ensureTestEntry();
@@ -127,6 +131,19 @@ export function GamingDiaryApp() {
     toggleEntryFavorite(id);
   };
 
+  const applyImport = (imported: GameEntry[], mode: ImportMode) => {
+    const { added, skipped } = importEntries(imported, mode);
+    if (added > 0) {
+      toast.success(
+        `Импортировано записей: ${added}` +
+          (skipped > 0 ? `, пропущено дубликатов: ${skipped}` : "")
+      );
+    } else {
+      toast.info("Новых записей нет — все уже есть в дневнике");
+    }
+    setImportOpen(false);
+  };
+
   const isFormOpen = dialog.mode === "add" || dialog.mode === "edit";
 
   return (
@@ -143,9 +160,14 @@ export function GamingDiaryApp() {
             </p>
           </div>
         </div>
-        <Button size="lg" onClick={openAdd}>
-          <Plus aria-hidden /> Новая запись
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="lg" onClick={() => setImportOpen(true)}>
+            <Upload aria-hidden /> Импорт JSON
+          </Button>
+          <Button size="lg" onClick={openAdd}>
+            <Plus aria-hidden /> Новая запись
+          </Button>
+        </div>
       </header>
 
       <StatsDashboard
@@ -176,9 +198,14 @@ export function GamingDiaryApp() {
             Добавьте первую запись: оцените игру по шести критериям, запишите
             плюсы, минусы и впечатления от сессий.
           </p>
-          <Button className="mt-5" onClick={openAdd}>
-            <Plus aria-hidden /> Добавить игру
-          </Button>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            <Button onClick={openAdd}>
+              <Plus aria-hidden /> Добавить игру
+            </Button>
+            <Button variant="outline" onClick={() => setImportOpen(true)}>
+              <Upload aria-hidden /> Импортировать из JSON
+            </Button>
+          </div>
         </div>
       )}
 
@@ -270,6 +297,12 @@ export function GamingDiaryApp() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <ImportDialog
+        open={importOpen}
+        onOpenChange={setImportOpen}
+        onApply={applyImport}
+      />
 
       <Toaster position="bottom-right" />
     </div>

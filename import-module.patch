@@ -1,0 +1,798 @@
+diff --git a/src/components/gaming-diary/gaming-diary-app.tsx b/src/components/gaming-diary/gaming-diary-app.tsx
+index c1c4d58..e9c3848 100644
+--- a/src/components/gaming-diary/gaming-diary-app.tsx
++++ b/src/components/gaming-diary/gaming-diary-app.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+-import { Gamepad2, Plus } from "lucide-react";
++import { Gamepad2, Plus, Upload } from "lucide-react";
+ 
+ import { Button } from "@/components/ui/button";
+ import {
+@@ -39,6 +39,7 @@ import {
+   type EntryFormValues,
+ } from "./entry-form";
+ import { StatsDashboard } from "./stats-dashboard";
++import { ImportDialog } from "./import-dialog";
+ import {
+   addEntry,
+   computeStats,
+@@ -46,10 +47,12 @@ import {
+   ensureTestEntry,
+   getEntriesSnapshot,
+   getServerEntriesSnapshot,
++  importEntries,
+   newEntry,
+   subscribeEntries,
+   toggleEntryFavorite,
+   updateEntry,
++  type ImportMode,
+ } from "@/lib/gaming-diary";
+ import type { GameEntry } from "@/lib/gaming-diary-types";
+ 
+@@ -69,6 +72,7 @@ export function GamingDiaryApp() {
+   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+   const [dialog, setDialog] = useState<DialogState>({ mode: "closed" });
+   const [formValues, setFormValues] = useState<EntryFormValues | null>(null);
++  const [importOpen, setImportOpen] = useState(false);
+ 
+   useEffect(() => {
+     ensureTestEntry();
+@@ -127,6 +131,19 @@ export function GamingDiaryApp() {
+     toggleEntryFavorite(id);
+   };
+ 
++  const applyImport = (imported: GameEntry[], mode: ImportMode) => {
++    const { added, skipped } = importEntries(imported, mode);
++    if (added > 0) {
++      toast.success(
++        `Импортировано записей: ${added}` +
++          (skipped > 0 ? `, пропущено дубликатов: ${skipped}` : "")
++      );
++    } else {
++      toast.info("Новых записей нет — все уже есть в дневнике");
++    }
++    setImportOpen(false);
++  };
++
+   const isFormOpen = dialog.mode === "add" || dialog.mode === "edit";
+ 
+   return (
+@@ -143,9 +160,14 @@ export function GamingDiaryApp() {
+             </p>
+           </div>
+         </div>
+-        <Button size="lg" onClick={openAdd}>
+-          <Plus aria-hidden /> Новая запись
+-        </Button>
++        <div className="flex flex-wrap items-center gap-2">
++          <Button variant="outline" size="lg" onClick={() => setImportOpen(true)}>
++            <Upload aria-hidden /> Импорт JSON
++          </Button>
++          <Button size="lg" onClick={openAdd}>
++            <Plus aria-hidden /> Новая запись
++          </Button>
++        </div>
+       </header>
+ 
+       <StatsDashboard
+@@ -176,9 +198,14 @@ export function GamingDiaryApp() {
+             Добавьте первую запись: оцените игру по шести критериям, запишите
+             плюсы, минусы и впечатления от сессий.
+           </p>
+-          <Button className="mt-5" onClick={openAdd}>
+-            <Plus aria-hidden /> Добавить игру
+-          </Button>
++          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
++            <Button onClick={openAdd}>
++              <Plus aria-hidden /> Добавить игру
++            </Button>
++            <Button variant="outline" onClick={() => setImportOpen(true)}>
++              <Upload aria-hidden /> Импортировать из JSON
++            </Button>
++          </div>
+         </div>
+       )}
+ 
+@@ -271,6 +298,12 @@ export function GamingDiaryApp() {
+         </AlertDialogContent>
+       </AlertDialog>
+ 
++      <ImportDialog
++        open={importOpen}
++        onOpenChange={setImportOpen}
++        onApply={applyImport}
++      />
++
+       <Toaster position="bottom-right" />
+     </div>
+   );
+diff --git a/src/lib/gaming-diary.ts b/src/lib/gaming-diary.ts
+index 22a95d0..9c724b9 100644
+--- a/src/lib/gaming-diary.ts
++++ b/src/lib/gaming-diary.ts
+@@ -57,7 +57,7 @@ export function averageScore(entry: GameEntry): number {
+   return values.reduce((sum, v) => sum + v, 0) / values.length;
+ }
+ 
+-function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
++export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
+   if (typeof raw.id !== "string") return null;
+   if (typeof raw.title !== "string" || raw.title.trim() === "") return null;
+   const status = STATUSES.find((s) => s.value === raw.status)?.value ?? "playing";
+@@ -204,6 +204,32 @@ export function addEntry(entry: GameEntry): void {
+   commit([entry, ...currentEntries()]);
+ }
+ 
++export type ImportMode = "merge" | "replace";
++
++export interface ImportApplyResult {
++  added: number;
++  skipped: number;
++}
++
++/**
++ * Применяет импортированный список игр к дневнику.
++ * mode "merge" — добавить новые записи (по совпадению id дубликаты пропускаются);
++ * mode "replace" — полностью заменить содержимое дневника.
++ */
++export function importEntries(
++  imported: GameEntry[],
++  mode: ImportMode
++): ImportApplyResult {
++  if (mode === "replace") {
++    commit(imported);
++    return { added: imported.length, skipped: 0 };
++  }
++  const existingIds = new Set(currentEntries().map((e) => e.id));
++  const fresh = imported.filter((e) => !existingIds.has(e.id));
++  commit([...fresh, ...currentEntries()]);
++  return { added: fresh.length, skipped: imported.length - fresh.length };
++}
++
+ export function updateEntry(entry: GameEntry): void {
+   commit(currentEntries().map((e) => (e.id === entry.id ? entry : e)));
+ }
+diff --git a/src/components/gaming-diary/gaming-diary-app.tsx b/src/components/gaming-diary/gaming-diary-app.tsx
+index c1c4d58..e9c3848 100644
+--- a/src/components/gaming-diary/gaming-diary-app.tsx
++++ b/src/components/gaming-diary/gaming-diary-app.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+-import { Gamepad2, Plus } from "lucide-react";
++import { Gamepad2, Plus, Upload } from "lucide-react";
+ 
+ import { Button } from "@/components/ui/button";
+ import {
+@@ -39,6 +39,7 @@ import {
+   type EntryFormValues,
+ } from "./entry-form";
+ import { StatsDashboard } from "./stats-dashboard";
++import { ImportDialog } from "./import-dialog";
+ import {
+   addEntry,
+   computeStats,
+@@ -46,10 +47,12 @@ import {
+   ensureTestEntry,
+   getEntriesSnapshot,
+   getServerEntriesSnapshot,
++  importEntries,
+   newEntry,
+   subscribeEntries,
+   toggleEntryFavorite,
+   updateEntry,
++  type ImportMode,
+ } from "@/lib/gaming-diary";
+ import type { GameEntry } from "@/lib/gaming-diary-types";
+ 
+@@ -69,6 +72,7 @@ export function GamingDiaryApp() {
+   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+   const [dialog, setDialog] = useState<DialogState>({ mode: "closed" });
+   const [formValues, setFormValues] = useState<EntryFormValues | null>(null);
++  const [importOpen, setImportOpen] = useState(false);
+ 
+   useEffect(() => {
+     ensureTestEntry();
+@@ -127,6 +131,19 @@ export function GamingDiaryApp() {
+     toggleEntryFavorite(id);
+   };
+ 
++  const applyImport = (imported: GameEntry[], mode: ImportMode) => {
++    const { added, skipped } = importEntries(imported, mode);
++    if (added > 0) {
++      toast.success(
++        `Импортировано записей: ${added}` +
++          (skipped > 0 ? `, пропущено дубликатов: ${skipped}` : "")
++      );
++    } else {
++      toast.info("Новых записей нет — все уже есть в дневнике");
++    }
++    setImportOpen(false);
++  };
++
+   const isFormOpen = dialog.mode === "add" || dialog.mode === "edit";
+ 
+   return (
+@@ -143,9 +160,14 @@ export function GamingDiaryApp() {
+             </p>
+           </div>
+         </div>
+-        <Button size="lg" onClick={openAdd}>
+-          <Plus aria-hidden /> Новая запись
+-        </Button>
++        <div className="flex flex-wrap items-center gap-2">
++          <Button variant="outline" size="lg" onClick={() => setImportOpen(true)}>
++            <Upload aria-hidden /> Импорт JSON
++          </Button>
++          <Button size="lg" onClick={openAdd}>
++            <Plus aria-hidden /> Новая запись
++          </Button>
++        </div>
+       </header>
+ 
+       <StatsDashboard
+@@ -176,9 +198,14 @@ export function GamingDiaryApp() {
+             Добавьте первую запись: оцените игру по шести критериям, запишите
+             плюсы, минусы и впечатления от сессий.
+           </p>
+-          <Button className="mt-5" onClick={openAdd}>
+-            <Plus aria-hidden /> Добавить игру
+-          </Button>
++          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
++            <Button onClick={openAdd}>
++              <Plus aria-hidden /> Добавить игру
++            </Button>
++            <Button variant="outline" onClick={() => setImportOpen(true)}>
++              <Upload aria-hidden /> Импортировать из JSON
++            </Button>
++          </div>
+         </div>
+       )}
+ 
+@@ -271,6 +298,12 @@ export function GamingDiaryApp() {
+         </AlertDialogContent>
+       </AlertDialog>
+ 
++      <ImportDialog
++        open={importOpen}
++        onOpenChange={setImportOpen}
++        onApply={applyImport}
++      />
++
+       <Toaster position="bottom-right" />
+     </div>
+   );
+diff --git a/src/components/gaming-diary/import-dialog.tsx b/src/components/gaming-diary/import-dialog.tsx
+new file mode 100644
+index 0000000..de638b5
+--- /dev/null
++++ b/src/components/gaming-diary/import-dialog.tsx
+@@ -0,0 +1,254 @@
++"use client";
++
++import { useCallback, useRef, useState } from "react";
++import { AlertTriangle, FileUp, ListPlus, RefreshCw, Upload } from "lucide-react";
++
++import { Button } from "@/components/ui/button";
++import {
++  Dialog,
++  DialogContent,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogTitle,
++} from "@/components/ui/dialog";
++import { Label } from "@/components/ui/label";
++import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
++import { Textarea } from "@/components/ui/textarea";
++import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
++
++import {
++  parseImportedGames,
++  platformLabel,
++  statusLabel,
++} from "@/lib/gaming-diary-import";
++import type { ImportMode } from "@/lib/gaming-diary";
++import type { GameEntry } from "@/lib/gaming-diary-types";
++
++interface ImportDialogProps {
++  open: boolean;
++  onOpenChange: (open: boolean) => void;
++  onApply: (entries: GameEntry[], mode: ImportMode) => void;
++}
++
++type ParseState =
++  | { kind: "idle" }
++  | { kind: "error"; message: string }
++  | { kind: "ready"; result: ReturnType<typeof parseImportedGames> };
++
++export function ImportDialog({ open, onOpenChange, onApply }: ImportDialogProps) {
++  const [text, setText] = useState("");
++  const [mode, setMode] = useState<ImportMode>("merge");
++  const [state, setState] = useState<ParseState>({ kind: "idle" });
++  const [fileName, setFileName] = useState<string | null>(null);
++  const fileInputRef = useRef<HTMLInputElement>(null);
++
++  const reset = useCallback(() => {
++    setText("");
++    setState({ kind: "idle" });
++    setFileName(null);
++    setMode("merge");
++  }, []);
++
++  const handleOpenChange = (next: boolean) => {
++    if (!next) reset();
++    onOpenChange(next);
++  };
++
++  const readFile = useCallback((file: File) => {
++    setFileName(file.name);
++    const reader = new FileReader();
++    reader.onload = () => {
++      const content = typeof reader.result === "string" ? reader.result : "";
++      setText(content);
++      try {
++        setState({ kind: "ready", result: parseImportedGames(content) });
++      } catch (err) {
++        setState({
++          kind: "error",
++          message: err instanceof Error ? err.message : String(err),
++        });
++      }
++    };
++    reader.onerror = () => {
++      setState({ kind: "error", message: "Не удалось прочитать файл." });
++    };
++    reader.readAsText(file, "utf-8");
++  }, []);
++
++  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
++    const file = event.target.files?.[0];
++    if (file) readFile(file);
++    event.target.value = "";
++  };
++
++  const handleParseText = () => {
++    try {
++      setState({ kind: "ready", result: parseImportedGames(text) });
++    } catch (err) {
++      setState({
++        kind: "error",
++        message: err instanceof Error ? err.message : String(err),
++      });
++    }
++  };
++
++  const result = state.kind === "ready" ? state.result : null;
++  const canApply = result !== null && result.entries.length > 0;
++
++  const handleApply = () => {
++    if (!canApply || !result) return;
++    onApply(result.entries, mode);
++    reset();
++  };
++
++  return (
++    <Dialog open={open} onOpenChange={handleOpenChange}>
++      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
++        <DialogHeader>
++          <DialogTitle>Импорт игр из JSON</DialogTitle>
++          <DialogDescription>
++            Загрузите файл со списком игр или вставьте JSON вручную. Поддерживаются
++            массив записей и объекты с полем games / entries / items.
++          </DialogDescription>
++        </DialogHeader>
++
++        <div className="space-y-4">
++          <div
++            className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-5 text-center"
++            onDragOver={(e) => e.preventDefault()}
++            onDrop={(e) => {
++              e.preventDefault();
++              const file = e.dataTransfer.files?.[0];
++              if (file) readFile(file);
++            }}
++          >
++            <FileUp className="h-6 w-6 text-muted-foreground" aria-hidden />
++            <p className="text-sm text-muted-foreground">
++              {fileName
++                ? `Файл: ${fileName}`
++                : "Перетащите .json-файл сюда или выберите на диске"}
++            </p>
++            <input
++              ref={fileInputRef}
++              type="file"
++              accept=".json,application/json"
++              className="hidden"
++              onChange={handleFileChange}
++            />
++            <Button
++              type="button"
++              variant="outline"
++              size="sm"
++              onClick={() => fileInputRef.current?.click()}
++            >
++              <Upload aria-hidden /> Выбрать файл
++            </Button>
++          </div>
++
++          <div className="space-y-2">
++            <Label htmlFor="import-json">…или вставьте JSON вручную</Label>
++            <Textarea
++              id="import-json"
++              value={text}
++              onChange={(e) => {
++                setText(e.target.value);
++                setState({ kind: "idle" });
++                setFileName(null);
++              }}
++              placeholder='[ { "title": "Hades", "status": "completed", "platform": "pc", ... } ]'
++              rows={6}
++              className="font-mono text-xs"
++            />
++            <Button
++              type="button"
++              variant="secondary"
++              size="sm"
++              onClick={handleParseText}
++              disabled={text.trim() === ""}
++            >
++              Проверить
++            </Button>
++          </div>
++
++          {state.kind === "error" && (
++            <Alert variant="destructive">
++              <AlertTriangle aria-hidden />
++              <AlertTitle>Ошибка импорта</AlertTitle>
++              <AlertDescription>{state.message}</AlertDescription>
++            </Alert>
++          )}
++
++          {result && (
++            <Alert>
++              <ListPlus aria-hidden />
++              <AlertTitle>
++                Найдено записей: {result.totalCount}. Готовы к импорту:{" "}
++                {result.entries.length}.
++                {result.invalidCount > 0 &&
++                  ` Пропущено некорректных: ${result.invalidCount}.`}
++              </AlertTitle>
++              <AlertDescription>
++                <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto text-xs">
++                  {result.entries.slice(0, 12).map((entry) => (
++                    <li key={entry.id} className="flex items-baseline gap-2">
++                      <span className="font-medium">{entry.title}</span>
++                      <span className="text-muted-foreground">
++                        {platformLabel(entry.platform)} · {statusLabel(entry.status)} ·{" "}
++                        {entry.hours > 0 ? `${entry.hours} ч` : "—"}
++                      </span>
++                    </li>
++                  ))}
++                  {result.entries.length > 12 && (
++                    <li className="text-muted-foreground">
++                      …и ещё {result.entries.length - 12}
++                    </li>
++                  )}
++                </ul>
++              </AlertDescription>
++            </Alert>
++          )}
++
++          <RadioGroup
++            value={mode}
++            onValueChange={(value) => setMode(value as ImportMode)}
++            className="gap-3"
++          >
++            <div className="flex items-start gap-2">
++              <RadioGroupItem value="merge" id="import-mode-merge" className="mt-1" />
++              <div>
++                <Label htmlFor="import-mode-merge">Добавить к дневнику</Label>
++                <p className="text-xs text-muted-foreground">
++                  Новые записи добавятся, совпадающие по id — пропустятся.
++                </p>
++              </div>
++            </div>
++            <div className="flex items-start gap-2">
++              <RadioGroupItem value="replace" id="import-mode-replace" className="mt-1" />
++              <div>
++                <Label htmlFor="import-mode-replace">Заменить дневник</Label>
++                <p className="text-xs text-muted-foreground">
++                  Текущие записи будут удалены и заменены импортированными.
++                </p>
++              </div>
++            </div>
++          </RadioGroup>
++        </div>
++
++        <DialogFooter>
++          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
++            Отмена
++          </Button>
++          <Button type="button" onClick={handleApply} disabled={!canApply}>
++            {mode === "replace" ? (
++              <RefreshCw aria-hidden />
++            ) : (
++              <ListPlus aria-hidden />
++            )}
++            Импортировать
++          </Button>
++        </DialogFooter>
++      </DialogContent>
++    </Dialog>
++  );
++}
+diff --git a/src/lib/gaming-diary-import.ts b/src/lib/gaming-diary-import.ts
+new file mode 100644
+index 0000000..a44142f
+--- /dev/null
++++ b/src/lib/gaming-diary-import.ts
+@@ -0,0 +1,218 @@
++"use client";
++
++import type { GameEntry, GamePlatform, PlayStatus } from "./gaming-diary-types";
++import {
++  normalizeEntry,
++  PLATFORMS,
++  STATUSES,
++} from "./gaming-diary";
++
++/**
++ * Модуль импорта JSON-файла со списком игр.
++ *
++ * Ожидаемый формат — массив записей дневника:
++ * [
++ *   {
++ *     "title": "Ведьмак 3",
++ *     "status": "completed",
++ *     "platform": "pc",
++ *     "hours": 128,
++ *     "date": "2026-12-19T18:30:00.000Z",
++ *     "scores": { "gameplay": 10, "story": 10, ... },
++ *     "review": "...",
++ *     "pros": ["..."],
++ *     "cons": ["..."],
++ *     "tags": ["rpg"],
++ *     "favorite": true,
++ *     "cover": "https://...",
++ *     "description": "..."
++ *   }
++ * ]
++ *
++ * Также поддерживаются:
++ *  - объект-обёртка: { "games": [...] } / { "entries": [...] } / { "items": [...] }
++ *  - одиночная запись (не массив) — оборачивается в список
++ *  - "name" вместо "title"
++ *  - общий балл "score"/"rating" вместо детальных "scores" (копируется во все критерии)
++ *  - статус и платформа русскими словами: "пройдена", "пк", "switch" и т.п.
++ *  - id отсутствует — генерируется автоматически
++ *  - date числом (timestamp) — конвертируется в ISO-строку
++ */
++
++export interface ImportParseResult {
++  entries: GameEntry[];
++  invalidCount: number;
++  totalCount: number;
++}
++
++function isRecord(value: unknown): value is Record<string, unknown> {
++  return typeof value === "object" && value !== null && !Array.isArray(value);
++}
++
++const STATUS_ALIASES: Record<string, PlayStatus> = {
++  completed: "completed",
++  "пройдена": "completed",
++  "пройдено": "completed",
++  "завершена": "completed",
++  playing: "playing",
++  "играю": "playing",
++  "в процессе": "playing",
++  dropped: "dropped",
++  "брошена": "dropped",
++  "заброшена": "dropped",
++  planned: "planned",
++  "в планах": "planned",
++  "планирую": "planned",
++  backlog: "planned",
++};
++
++const PLATFORM_ALIASES: Record<string, GamePlatform> = {
++  pc: "pc",
++  "пк": "pc",
++  "компьютер": "pc",
++  "steam": "pc",
++  playstation: "playstation",
++  ps: "playstation",
++  ps4: "playstation",
++  ps5: "playstation",
++  "соня": "playstation",
++  xbox: "xbox",
++  "иксбокс": "xbox",
++  nintendo: "nintendo",
++  switch: "nintendo",
++  "свич": "nintendo",
++  mobile: "mobile",
++  "мобильное": "mobile",
++  android: "mobile",
++  ios: "mobile",
++  other: "other",
++  "другое": "other",
++};
++
++function generateId(): string {
++  return `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
++}
++
++/** Приводит произвольную запись из JSON к виду, который понимает normalizeEntry. */
++function coerceRawRecord(input: unknown): Record<string, unknown> | null {
++  if (!isRecord(input)) return null;
++  const raw: Record<string, unknown> = { ...input };
++
++  if (typeof raw.title !== "string" && typeof raw.name === "string") {
++    raw.title = raw.name;
++  }
++
++  if (typeof raw.id !== "string" || raw.id.trim() === "") {
++    raw.id = generateId();
++  }
++
++  // Русские/разговорные значения статуса и платформы → внутренние enum'ы
++  if (typeof raw.status === "string") {
++    raw.status = STATUS_ALIASES[raw.status.trim().toLowerCase()] ?? raw.status;
++  }
++  if (typeof raw.platform === "string") {
++    raw.platform =
++      PLATFORM_ALIASES[raw.platform.trim().toLowerCase()] ?? raw.platform;
++  }
++
++  // Числовой timestamp → ISO-строка
++  if (typeof raw.date === "number" && Number.isFinite(raw.date)) {
++    raw.date = new Date(raw.date).toISOString();
++  }
++
++  // Общий балл без детальных критериев → одинаковые значения по всем критериям
++  const hasScores = isRecord(raw.scores);
++  if (!hasScores) {
++    const overall = Number(raw.score ?? raw.rating);
++    if (Number.isFinite(overall) && overall >= 0 && overall <= 10) {
++      raw.scores = {
++        gameplay: overall,
++        story: overall,
++        graphics: overall,
++        sound: overall,
++        atmosphere: overall,
++        replay: overall,
++      };
++    }
++  }
++  delete raw.score;
++  delete raw.rating;
++
++  return raw;
++}
++
++/** Достаёт список записей из распарсенного JSON любой из поддерживаемых форм. */
++function extractList(data: unknown): { list: unknown[]; single: boolean } {
++  if (Array.isArray(data)) return { list: data, single: false };
++  if (isRecord(data)) {
++    for (const key of ["games", "entries", "items", "list", "diary"]) {
++      if (Array.isArray(data[key])) return { list: data[key], single: false };
++    }
++    // одиночная запись
++    return { list: [data], single: true };
++  }
++  return { list: [], single: false };
++}
++
++/**
++ * Разбирает текст JSON-файла в валидные записи дневника.
++ * Бросает Error с понятным сообщением, если файл вообще не подходит.
++ */
++export function parseImportedGames(text: string): ImportParseResult {
++  const trimmed = text.trim();
++  if (trimmed === "") {
++    throw new Error("Файл пуст — нечего импортировать.");
++  }
++
++  let data: unknown;
++  try {
++    data = JSON.parse(trimmed);
++  } catch (err) {
++    const message = err instanceof Error ? err.message : String(err);
++    throw new Error(`Не удалось разобрать JSON: ${message}`);
++  }
++
++  const { list, single } = extractList(data);
++  if (list.length === 0) {
++    throw new Error(
++      "В файле нет списка игр. Ожидается массив записей или объект с полем games / entries / items."
++    );
++  }
++
++  const seenIds = new Set<string>();
++  const entries: GameEntry[] = [];
++  let invalidCount = 0;
++
++  for (const item of list) {
++    const coerced = coerceRawRecord(item);
++    const entry = coerced ? normalizeEntry(coerced) : null;
++    if (!entry || seenIds.has(entry.id)) {
++      invalidCount += 1;
++      continue;
++    }
++    seenIds.add(entry.id);
++    entries.push(entry);
++  }
++
++  if (entries.length === 0) {
++    if (single) {
++      throw new Error(
++        "Файл не похож на запись дневника: не найдено название игры (поля title / name)."
++      );
++    }
++    throw new Error(
++      `Не удалось распознать ни одной корректной записи из ${list.length}. ` +
++        "У каждой записи должно быть непустое поле title."
++    );
++  }
++
++  return { entries, invalidCount, totalCount: list.length };
++}
++
++export function platformLabel(value: GamePlatform): string {
++  return PLATFORMS.find((p) => p.value === value)?.label ?? value;
++}
++
++export function statusLabel(value: PlayStatus): string {
++  return STATUSES.find((s) => s.value === value)?.label ?? value;
++}
+diff --git a/src/lib/gaming-diary.ts b/src/lib/gaming-diary.ts
+index 22a95d0..9c724b9 100644
+--- a/src/lib/gaming-diary.ts
++++ b/src/lib/gaming-diary.ts
+@@ -57,7 +57,7 @@ export function averageScore(entry: GameEntry): number {
+   return values.reduce((sum, v) => sum + v, 0) / values.length;
+ }
+ 
+-function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
++export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
+   if (typeof raw.id !== "string") return null;
+   if (typeof raw.title !== "string" || raw.title.trim() === "") return null;
+   const status = STATUSES.find((s) => s.value === raw.status)?.value ?? "playing";
+@@ -204,6 +204,32 @@ export function addEntry(entry: GameEntry): void {
+   commit([entry, ...currentEntries()]);
+ }
+ 
++export type ImportMode = "merge" | "replace";
++
++export interface ImportApplyResult {
++  added: number;
++  skipped: number;
++}
++
++/**
++ * Применяет импортированный список игр к дневнику.
++ * mode "merge" — добавить новые записи (по совпадению id дубликаты пропускаются);
++ * mode "replace" — полностью заменить содержимое дневника.
++ */
++export function importEntries(
++  imported: GameEntry[],
++  mode: ImportMode
++): ImportApplyResult {
++  if (mode === "replace") {
++    commit(imported);
++    return { added: imported.length, skipped: 0 };
++  }
++  const existingIds = new Set(currentEntries().map((e) => e.id));
++  const fresh = imported.filter((e) => !existingIds.has(e.id));
++  commit([...fresh, ...currentEntries()]);
++  return { added: fresh.length, skipped: imported.length - fresh.length };
++}
++
+ export function updateEntry(entry: GameEntry): void {
+   commit(currentEntries().map((e) => (e.id === entry.id ? entry : e)));
+ }
