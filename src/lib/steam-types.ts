@@ -1,3 +1,5 @@
+import type { PcRequirements } from "./gaming-diary-types";
+
 export interface GameSuggestion {
   appId: number;
   name: string;
@@ -9,4 +11,8 @@ export interface SteamGameDetails {
   name: string;
   cover: string | null;
   description: string | null;
+  steamUrl: string;
+  genres: string[];
+  languages: string[];
+  pcRequirements: PcRequirements | null;
 }

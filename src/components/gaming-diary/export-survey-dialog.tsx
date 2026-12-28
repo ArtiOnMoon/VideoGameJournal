@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import Image from "next/image";
 import {
   ArrowRight,
   Check,
@@ -31,6 +30,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { GameCover } from "@/components/game-cover";
 import { toast } from "sonner";
 
 import {
@@ -80,7 +80,7 @@ const STATUS_OPTIONS: { value: PlayStatus; label: string }[] = [
   { value: "completed", label: "Пройдена" },
   { value: "playing", label: "Играю" },
   { value: "dropped", label: "Брошена" },
-  { value: "planned", label: "В планах" },
+  { value: "planned", label: "Хочу поиграть" },
 ];
 
 const REACTION_ICONS: Record<SurveyReaction, typeof Heart> = {
@@ -387,12 +387,12 @@ export function ExportSurveyDialog({
 
             <div className="flex flex-col gap-4 sm:flex-row">
               {current.cover && (
-                <Image
+                <GameCover
+                  appId={current.appid}
                   src={current.cover}
-                  alt=""
-                  width={184}
-                  height={86}
-                  className="h-[86px] w-[184px] shrink-0 rounded-md border object-cover"
+                  title={current.title}
+                  quality="capsule"
+                  className="h-[86px] w-[184px] shrink-0 overflow-hidden rounded-md border"
                 />
               )}
               <div className="min-w-0 space-y-1">

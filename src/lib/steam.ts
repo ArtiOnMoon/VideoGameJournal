@@ -1,3 +1,7 @@
+import type {
+  PcRequirementSpec,
+  PcRequirements,
+} from "./gaming-diary-types";
 import type { GameSuggestion, SteamGameDetails } from "./steam-types";
 
 const STEAM_LANG = "russian";
@@ -24,6 +28,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function text(value: unknown): string | null {
   return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function decodeEntities(value: string): string {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&amp;/g, "&");
 }
 
 async function fetchSteamJson(url: string): Promise<unknown> {
@@ -92,6 +106,161 @@ export async function fetchSteamGameDetails(
   return value;
 }
 
+function parseGenres(data: Record<string, unknown>): string[] {
+  if (!Array.isArray(data.genres)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of data.genres) {
+    if (!isRecord(item)) continue;
+    const description = text(item.description);
+    if (!description) continue;
+    const key = description.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(description.slice(0, 40));
+    if (result.length >= 8) break;
+  }
+  return result;
+}
+
+/** "Русский<strong>*</strong>, Английский<br><strong>*</strong>языки с полной озвучкой" → ["Русский", ...] */
+function parseLanguages(value: unknown): string[] {
+  if (typeof value !== "string") return [];
+  const main = value.split(/<br\s*\/?>/i)[0] ?? value;
+  const withMarker = main.replace(/<strong>\s*\*\s*<\/strong>/gi, "*");
+  const plain = decodeEntities(withMarker.replace(/<[^>]*>/g, ""));
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const part of plain.split(",")) {
+    const name = part.replace(/\*/g, "").replace(/\s+/g, " ").trim();
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(name.slice(0, 40));
+    if (result.length >= 40) break;
+  }
+  return result;
+}
+
+function parseGb(value: string): number | null {
+  // Ловит "12 GB RAM", "60 GB", "60 SSD GB", "8GB", "1 TB"
+  const match = value.match(
+    /(\d+(?:[.,]\d+)?)\s*(?:[A-Za-zА-Яа-я]+\s+)?(TB|ТБ|GB|ГБ|MB|МБ)/i
+  );
+  if (!match) return null;
+  const amount = Number(match[1].replace(",", "."));
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+  const unit = match[2].toLowerCase();
+  let gb = amount;
+  if (unit === "tb" || unit === "тб") gb = amount * 1024;
+  else if (unit === "mb" || unit === "мб") gb = amount / 1024;
+  return Math.round(gb * 10) / 10;
+}
+
+function parseVram(value: string): number | null {
+  const explicit = value.match(
+    /(?:VRAM|видеопамят[ьи]|видеопамять)[^\d]{0,16}(\d+(?:[.,]\d+)?)\s*(?:GB|ГБ)/i
+  );
+  if (explicit) {
+    const amount = Number(explicit[1].replace(",", "."));
+    if (Number.isFinite(amount) && amount > 0) return amount;
+  }
+  // "GeForce GTX 1660 / Radeon RX 5500 XT 8GB / Arc A580"
+  const inline = value.match(
+    /(\d+(?:[.,]\d+)?)\s*(?:GB|ГБ)(?!\s*(?:RAM|ОЗУ|available|space|SSD|HDD|места|свободн))/i
+  );
+  if (inline) {
+    const amount = Number(inline[1].replace(",", "."));
+    if (Number.isFinite(amount) && amount > 0) return amount;
+  }
+  return null;
+}
+
+function parseRequirementSpec(value: unknown): PcRequirementSpec | null {
+  if (typeof value !== "string" || !value.trim()) return null;
+
+  const lines = value
+    .replace(/<br\s*\/?>/gi, "\n")
+    .replace(/<\/li>/gi, "\n")
+    .replace(/<li[^>]*>/gi, "\n")
+    .replace(/<\/(p|div|ul)>/gi, "\n")
+    .replace(/<[^>]*>/g, " ")
+    .split("\n")
+    .map((line) => decodeEntities(line).replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  const spec: PcRequirementSpec = {
+    os: null,
+    cpu: null,
+    gpu: null,
+    ramGb: null,
+    vramGb: null,
+    storageGb: null,
+    notes: null,
+  };
+  // VRAM из строки видеокарты — догадка (в названии GPU бывает объём
+  // конкретной модели); явное значение из примечаний важнее.
+  let inlineVram: number | null = null;
+  let explicitVram: number | null = null;
+
+  for (const line of lines) {
+    const clean = line.replace(/^[-•]\s*/, "");
+    const colon = clean.indexOf(":");
+    if (colon <= 0) continue;
+    const key = clean.slice(0, colon).trim().toLowerCase();
+    const val = clean.slice(colon + 1).trim();
+    if (!val) continue;
+
+    if (/^(ос|os|операционная система)/.test(key)) {
+      spec.os ??= val;
+    } else if (/(процессор|processor|cpu)/.test(key)) {
+      spec.cpu ??= val;
+    } else if (
+      /(оперативная память|память|memory|ram)/.test(key) &&
+      !/видео/.test(key)
+    ) {
+      spec.ramGb ??= parseGb(val);
+    } else if (/(видеокарт|графика|graphics|video card|gpu)/.test(key)) {
+      spec.gpu ??= val;
+      const vram = parseVram(val);
+      if (vram !== null) inlineVram ??= vram;
+    } else if (
+      /(место на диске|накопител|storage|hard drive|disk space|свободн)/.test(
+        key
+      )
+    ) {
+      spec.storageGb ??= parseGb(val);
+    } else if (/(дополнительн|additional|notes|примечан)/.test(key)) {
+      spec.notes ??= val;
+      const vram = parseVram(val);
+      if (vram !== null) explicitVram ??= vram;
+    }
+  }
+
+  spec.vramGb = explicitVram ?? inlineVram;
+
+  const known =
+    spec.os !== null ||
+    spec.cpu !== null ||
+    spec.gpu !== null ||
+    spec.ramGb !== null ||
+    spec.storageGb !== null;
+  if (!known) {
+    const joined = lines.join(" ").slice(0, 500);
+    if (joined) spec.notes = joined;
+  }
+  return known || spec.notes ? spec : null;
+}
+
+function parsePcRequirements(value: unknown): PcRequirements | null {
+  if (!isRecord(value)) return null;
+  const minimum = parseRequirementSpec(value.minimum);
+  const recommended = parseRequirementSpec(value.recommended);
+  if (!minimum && !recommended) return null;
+  return { minimum, recommended };
+}
+
 async function requestGameDetails(
   appId: number
 ): Promise<SteamGameDetails | null> {
@@ -109,6 +278,10 @@ async function requestGameDetails(
       name: name.slice(0, 200),
       cover: cover && cover.startsWith("https://") ? cover : null,
       description: description ? cleanDescription(description) : null,
+      steamUrl: `https://store.steampowered.com/app/${appId}/`,
+      genres: parseGenres(entry.data),
+      languages: parseLanguages(entry.data.supported_languages),
+      pcRequirements: parsePcRequirements(entry.data.pc_requirements),
     };
   } catch (error) {
     console.error("Steam appdetails request failed:", error);
@@ -117,14 +290,7 @@ async function requestGameDetails(
 }
 
 function cleanDescription(value: string): string {
-  return value
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&")
+  return decodeEntities(value.replace(/<[^>]*>/g, " "))
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 1000);

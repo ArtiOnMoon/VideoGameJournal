@@ -7,10 +7,18 @@ export type {
   GameEntry,
   GamePlatform,
   GameStats,
+  PcRequirementSpec,
+  PcRequirements,
   PlayStatus,
 } from "./gaming-diary-types";
 
-import type { GameEntry, GameStats } from "./gaming-diary-types";
+import type {
+  GameEntry,
+  GameStats,
+  PcRequirementSpec,
+  PcRequirements,
+} from "./gaming-diary-types";
+import { extractSteamAppIdFromUrl } from "./steam-covers";
 
 const STORAGE_KEY = "gaming-diary:v1";
 
@@ -27,7 +35,7 @@ export const PLATFORMS: { value: GamePlatform; label: string }[] = [
   { value: "pc", label: "ПК" },
   { value: "playstation", label: "PlayStation" },
   { value: "xbox", label: "Xbox" },
-  { value: "nintendo", label: "Nintendo" },
+  { value: "nintendo", label: "Nintendo Switch" },
   { value: "mobile", label: "Мобильное" },
   { value: "other", label: "Другое" },
 ];
@@ -36,7 +44,7 @@ export const STATUSES: { value: PlayStatus; label: string }[] = [
   { value: "completed", label: "Пройдена" },
   { value: "playing", label: "Играю" },
   { value: "dropped", label: "Брошена" },
-  { value: "planned", label: "В планах" },
+  { value: "planned", label: "Хочу поиграть" },
 ];
 
 export const SORTS: { value: EntrySort; label: string }[] = [
@@ -55,6 +63,71 @@ export function averageScore(entry: GameEntry): number {
   const values = Object.values(entry.scores);
   if (values.length === 0) return 0;
   return values.reduce((sum, v) => sum + v, 0) / values.length;
+}
+
+function parseRequirementSpec(raw: unknown): PcRequirementSpec | null {
+  if (!isRecord(raw)) return null;
+  const str = (value: unknown): string | null =>
+    typeof value === "string" && value.trim()
+      ? value.trim().slice(0, 400)
+      : null;
+  const num = (value: unknown): number | null => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n <= 0) return null;
+    return Math.round(n * 10) / 10;
+  };
+  const spec: PcRequirementSpec = {
+    os: str(raw.os),
+    cpu: str(raw.cpu),
+    gpu: str(raw.gpu),
+    ramGb: num(raw.ramGb),
+    vramGb: num(raw.vramGb),
+    storageGb: num(raw.storageGb),
+    notes: str(raw.notes),
+  };
+  return Object.values(spec).some((value) => value !== null) ? spec : null;
+}
+
+function parsePcRequirements(raw: unknown): PcRequirements | null {
+  if (!isRecord(raw)) return null;
+  const minimum = parseRequirementSpec(raw.minimum);
+  const recommended = parseRequirementSpec(raw.recommended);
+  if (!minimum && !recommended) return null;
+  return { minimum, recommended };
+}
+
+function parseLanguages(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const value = item.trim().slice(0, 40);
+    if (!value) continue;
+    const key = value.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(value);
+    if (result.length >= 40) break;
+  }
+  return result;
+}
+
+/** Добавляет новые теги к существующим без дублей (регистронезависимо), максимум 8. */
+export function mergeTags(existing: string[], incoming: string[]): string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of [...existing, ...incoming]) {
+    if (typeof raw !== "string") continue;
+    const tag = raw.trim().slice(0, 30);
+    if (!tag) continue;
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(tag);
+    if (result.length >= 8) break;
+  }
+  return result;
 }
 
 export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
@@ -85,6 +158,18 @@ export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
       : null;
   const description =
     typeof raw.description === "string" ? raw.description.slice(0, 1000) : null;
+  const rawAppId = Number(raw.steamAppId ?? raw.appId ?? raw.appid);
+  let steamAppId =
+    Number.isInteger(rawAppId) && rawAppId > 0 ? rawAppId : null;
+  if (steamAppId === null) {
+    steamAppId =
+      extractSteamAppIdFromUrl(cover) ??
+      extractSteamAppIdFromUrl(
+        typeof raw.steamUrl === "string" ? raw.steamUrl : null
+      );
+  }
+  const languages = parseLanguages(raw.languages);
+  const pcRequirements = parsePcRequirements(raw.pcRequirements);
   return {
     id: raw.id,
     title: raw.title.trim().slice(0, 120),
@@ -100,6 +185,9 @@ export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
     favorite: raw.favorite === true,
     cover,
     description,
+    steamAppId,
+    languages,
+    pcRequirements,
   };
 }
 
@@ -186,11 +274,74 @@ const TEST_ENTRY: GameEntry = {
     "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292030/449783d04fe4826bb75a0dfed0f31addec9a2007/header_russian.jpg?t=1797005586",
   description:
     "Обновлённое издание игры «Ведьмак 3: Дикая Охота» — всё та же любимая многими ролевая игра с открытым миром, но теперь со множеством улучшений. Вместе с охотником на чудовищ Геральтом из Ривии отправьтесь по разорённым войной королевствам Севера на поиски Цири, приёмной дочери ведьмака.",
+  steamAppId: 292030,
+  languages: [
+    "Русский",
+    "Английский",
+    "Французский",
+    "Итальянский",
+    "Немецкий",
+    "Испанский — Испания",
+    "Арабский",
+    "Чешский",
+    "Венгерский",
+    "Японский",
+    "Корейский",
+    "Польский",
+    "Португальский — Бразилия",
+    "Китайский (трад.)",
+    "Турецкий",
+    "Китайский (упр.)",
+    "Испанский — Латинская Америка",
+    "Украинский",
+  ],
+  pcRequirements: {
+    minimum: {
+      os: "64-bit Windows 11",
+      cpu: "Core i5-8400 / Ryzen 5 2600",
+      gpu: "GeForce GTX 1660 / Radeon RX 5500 XT 8GB / Arc A580",
+      ramGb: 12,
+      vramGb: 6,
+      storageGb: 60,
+      notes: "VRAM 6 GB",
+    },
+    recommended: {
+      os: "64-bit Windows 11",
+      cpu: "Intel Core i7 8700K / AMD Ryzen 5 3600X",
+      gpu: "RTX 2060 Super / AMD Radeon RX 6600 XT / Intel Arc B580",
+      ramGb: 16,
+      vramGb: 8,
+      storageGb: 60,
+      notes: "VRAM 8 GB",
+    },
+  },
 };
 
 export function ensureTestEntry(): void {
   const entries = currentEntries();
-  if (entries.some((e) => e.id === TEST_ENTRY_ID)) return;
+  const existing = entries.find((e) => e.id === TEST_ENTRY_ID);
+  if (existing) {
+    // Дозаполняем новые поля у записей, сохранённых старой версией приложения.
+    const needsMigration =
+      existing.steamAppId === null ||
+      existing.languages.length === 0 ||
+      existing.pcRequirements === null;
+    if (!needsMigration) return;
+    commit(
+      entries.map((e) =>
+        e.id === TEST_ENTRY_ID
+          ? {
+              ...e,
+              steamAppId: e.steamAppId ?? TEST_ENTRY.steamAppId,
+              languages:
+                e.languages.length > 0 ? e.languages : TEST_ENTRY.languages,
+              pcRequirements: e.pcRequirements ?? TEST_ENTRY.pcRequirements,
+            }
+          : e
+      )
+    );
+    return;
+  }
   commit([TEST_ENTRY, ...entries]);
 }
 
@@ -262,6 +413,9 @@ export function newEntry(): GameEntry {
     favorite: false,
     cover: null,
     description: null,
+    steamAppId: null,
+    languages: [],
+    pcRequirements: null,
   };
 }
 

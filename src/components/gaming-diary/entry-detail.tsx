@@ -1,7 +1,6 @@
 "use client";
 
-import Image from "next/image";
-import { Clock, Heart } from "lucide-react";
+import { Clock, ExternalLink, Heart, Languages, Monitor } from "lucide-react";
 
 import {
   Dialog,
@@ -10,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { GameCover } from "@/components/game-cover";
 import {
   CRITERIA,
   PLATFORMS,
@@ -19,7 +19,9 @@ import {
   formatHours,
   scoreLabel,
 } from "@/lib/gaming-diary";
-import type { GameEntry } from "@/lib/gaming-diary-types";
+import type { GameEntry, PcRequirementSpec } from "@/lib/gaming-diary-types";
+import { formatRequirementSpec } from "@/lib/pc-hardware";
+import { steamSearchUrl, steamStoreUrl } from "@/lib/steam-covers";
 import { cn } from "@/lib/utils";
 
 function ScoreRow({ label, value }: { label: string; value: number }) {
@@ -27,7 +29,9 @@ function ScoreRow({ label, value }: { label: string; value: number }) {
     <div className="space-y-1">
       <div className="flex items-baseline justify-between text-sm">
         <span>{label}</span>
-        <span className="font-semibold tabular-nums">{value}</span>
+        <span className="font-semibold tabular-nums">
+          {value > 0 ? value : "—"}
+        </span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted">
         <div
@@ -75,6 +79,28 @@ function ListBlock({
   );
 }
 
+function RequirementBlock({
+  title,
+  spec,
+}: {
+  title: string;
+  spec: PcRequirementSpec | null;
+}) {
+  if (!spec) return null;
+  const lines = formatRequirementSpec(spec);
+  if (lines.length === 0) return null;
+  return (
+    <div className="space-y-1 rounded-lg border p-3 text-xs">
+      <p className="font-semibold">{title}</p>
+      <ul className="space-y-1 text-muted-foreground">
+        {lines.map((line, index) => (
+          <li key={`${line}-${index}`}>{line}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export function EntryDetail({
   entry,
   open,
@@ -93,6 +119,9 @@ export function EntryDetail({
     STATUSES.find((s) => s.value === entry.status)?.label ?? "";
   const platformLabel =
     PLATFORMS.find((p) => p.value === entry.platform)?.label ?? "";
+  const steamHref = entry.steamAppId
+    ? steamStoreUrl(entry.steamAppId)
+    : steamSearchUrl(entry.title);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -121,29 +150,37 @@ export function EntryDetail({
           </DialogDescription>
         </DialogHeader>
 
-        {entry.cover && (
-          <Image
+        {(entry.cover || entry.steamAppId) && (
+          <GameCover
             src={entry.cover}
+            appId={entry.steamAppId}
+            title={entry.title}
             alt={`Обложка: ${entry.title}`}
-            width={920}
-            height={430}
-            sizes="(max-width: 672px) 100vw, 672px"
-            className="aspect-[460/215] w-full rounded-lg border object-cover"
+            quality="hero"
+            priority
+            className="aspect-[16/7] w-full rounded-lg border"
           />
         )}
 
         <div className="flex items-center gap-4 rounded-xl border p-4">
           <div
             role="img"
-            aria-label={`Итоговая оценка ${total.toFixed(1)} из 10`}
+            aria-label={
+              total > 0
+                ? `Итоговая оценка ${total.toFixed(1)} из 10`
+                : "Без оценки"
+            }
             className="grid h-16 w-16 shrink-0 place-items-center rounded-xl"
             style={{
-              background: `conic-gradient(#8b5cf6 ${total * 10}%, hsl(var(--muted)) ${total * 10}%)`,
+              background:
+                total > 0
+                  ? `conic-gradient(#8b5cf6 ${total * 10}%, hsl(var(--muted)) ${total * 10}%)`
+                  : "hsl(var(--muted))",
             }}
           >
             <div className="grid h-[52px] w-[52px] place-items-center rounded-xl bg-card">
               <span className="text-base font-bold tabular-nums leading-none">
-                {total.toFixed(1)}
+                {total > 0 ? total.toFixed(1) : "—"}
               </span>
               <span className="text-[10px] leading-none text-muted-foreground">
                 из 10
@@ -153,7 +190,7 @@ export function EntryDetail({
           <div>
             <p className="font-semibold">{scoreLabel(total)}</p>
             <p className="text-sm text-muted-foreground">
-              Итог по шести критериям
+              {total > 0 ? "Итог по шести критериям" : "Игра ещё не оценена"}
             </p>
           </div>
         </div>
@@ -170,6 +207,42 @@ export function EntryDetail({
             <p className="text-sm leading-relaxed text-muted-foreground">
               {entry.description}
             </p>
+          </div>
+        )}
+
+        {entry.languages.length > 0 && (
+          <div className="space-y-1.5">
+            <h4 className="flex items-center gap-1.5 text-sm font-semibold">
+              <Languages className="h-4 w-4" aria-hidden /> Языки
+            </h4>
+            <div className="flex flex-wrap gap-1.5">
+              {entry.languages.map((language) => (
+                <span
+                  key={language}
+                  className="rounded-full border bg-secondary/60 px-2 py-0.5 text-xs text-secondary-foreground"
+                >
+                  {language}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {entry.pcRequirements && (
+          <div className="space-y-1.5">
+            <h4 className="flex items-center gap-1.5 text-sm font-semibold">
+              <Monitor className="h-4 w-4" aria-hidden /> Системные требования
+            </h4>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <RequirementBlock
+                title="Минимальные"
+                spec={entry.pcRequirements.minimum}
+              />
+              <RequirementBlock
+                title="Рекомендуемые"
+                spec={entry.pcRequirements.recommended}
+              />
+            </div>
           </div>
         )}
 
@@ -198,7 +271,16 @@ export function EntryDetail({
           </div>
         )}
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <a
+            href={steamHref}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent"
+          >
+            <ExternalLink className="h-4 w-4" aria-hidden />
+            {entry.steamAppId ? "Открыть в Steam" : "Найти в Steam"}
+          </a>
           <button
             type="button"
             onClick={onEdit}

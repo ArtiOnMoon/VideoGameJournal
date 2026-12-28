@@ -17,6 +17,22 @@ export interface GameScores {
   replay: number;
 }
 
+/** Разобранные системные требования одной ступени (минимальные / рекомендуемые). */
+export interface PcRequirementSpec {
+  os: string | null;
+  cpu: string | null;
+  gpu: string | null;
+  ramGb: number | null;
+  vramGb: number | null;
+  storageGb: number | null;
+  notes: string | null;
+}
+
+export interface PcRequirements {
+  minimum: PcRequirementSpec | null;
+  recommended: PcRequirementSpec | null;
+}
+
 export interface GameEntry {
   id: string;
   title: string;
@@ -32,6 +48,12 @@ export interface GameEntry {
   favorite: boolean;
   cover: string | null;
   description: string | null;
+  /** Steam appid игры — источник обложки, ссылки, языков и требований. */
+  steamAppId: number | null;
+  /** Поддерживаемые языки из Steam. */
+  languages: string[];
+  /** Системные требования ПК из Steam. */
+  pcRequirements: PcRequirements | null;
 }
 
 export interface PlatformBar {

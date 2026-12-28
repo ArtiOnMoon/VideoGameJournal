@@ -1,0 +1,314 @@
+[
+  {
+    "id": "zelda-breath-of-the-wild",
+    "title": "The Legend of Zelda: Breath of the Wild",
+    "genres": ["Приключения", "Открытый мир", "Экшен"]
+  },
+  {
+    "id": "zelda-tears-of-the-kingdom",
+    "title": "The Legend of Zelda: Tears of the Kingdom",
+    "genres": ["Приключения", "Открытый мир", "Экшен"]
+  },
+  {
+    "id": "super-mario-odyssey",
+    "title": "Super Mario Odyssey",
+    "genres": ["Платформер", "Приключения"]
+  },
+  {
+    "id": "mario-kart-8-deluxe",
+    "title": "Mario Kart 8 Deluxe",
+    "genres": ["Гонки", "Мультиплеер"]
+  },
+  {
+    "id": "animal-crossing-new-horizons",
+    "title": "Animal Crossing: New Horizons",
+    "genres": ["Симулятор", "Песочница"]
+  },
+  {
+    "id": "super-smash-bros-ultimate",
+    "title": "Super Smash Bros. Ultimate",
+    "genres": ["Файтинг", "Мультиплеер"]
+  },
+  {
+    "id": "splatoon-3",
+    "title": "Splatoon 3",
+    "genres": ["Экшен", "Мультиплеер"]
+  },
+  {
+    "id": "super-mario-bros-wonder",
+    "title": "Super Mario Bros. Wonder",
+    "genres": ["Платформер", "Приключения"]
+  },
+  {
+    "id": "pokemon-scarlet-violet",
+    "title": "Pokémon Scarlet / Violet",
+    "genres": ["RPG", "Приключения", "Открытый мир"]
+  },
+  {
+    "id": "pokemon-legends-arceus",
+    "title": "Pokémon Legends: Arceus",
+    "genres": ["RPG", "Открытый мир"]
+  },
+  {
+    "id": "metroid-dread",
+    "title": "Metroid Dread",
+    "genres": ["Экшен", "Метроидвания"]
+  },
+  {
+    "id": "metroid-prime-remastered",
+    "title": "Metroid Prime Remastered",
+    "genres": ["Экшен", "Приключения"]
+  },
+  {
+    "id": "fire-emblem-three-houses",
+    "title": "Fire Emblem: Three Houses",
+    "genres": ["RPG", "Стратегия"]
+  },
+  {
+    "id": "fire-emblem-engage",
+    "title": "Fire Emblem Engage",
+    "genres": ["RPG", "Стратегия"]
+  },
+  {
+    "id": "xenoblade-chronicles-3",
+    "title": "Xenoblade Chronicles 3",
+    "genres": ["RPG", "Открытый мир"]
+  },
+  {
+    "id": "xenoblade-chronicles-definitive",
+    "title": "Xenoblade Chronicles: Definitive Edition",
+    "genres": ["RPG", "Открытый мир"]
+  },
+  {
+    "id": "kirby-and-the-forgotten-land",
+    "title": "Kirby and the Forgotten Land",
+    "genres": ["Платформер", "Приключения"]
+  },
+  {
+    "id": "luigis-mansion-3",
+    "title": "Luigi's Mansion 3",
+    "genres": ["Приключения", "Головоломка"]
+  },
+  {
+    "id": "super-mario-3d-world-bowsers-fury",
+    "title": "Super Mario 3D World + Bowser's Fury",
+    "genres": ["Платформер"]
+  },
+  {
+    "id": "pikmin-4",
+    "title": "Pikmin 4",
+    "genres": ["Стратегия", "Приключения"]
+  },
+  {
+    "id": "donkey-kong-tropical-freeze",
+    "title": "Donkey Kong Country: Tropical Freeze",
+    "genres": ["Платформер"]
+  },
+  {
+    "id": "mario-party-superstars",
+    "title": "Mario Party Superstars",
+    "genres": ["Мультиплеер"]
+  },
+  {
+    "id": "nintendo-switch-sports",
+    "title": "Nintendo Switch Sports",
+    "genres": ["Спорт", "Мультиплеер"]
+  },
+  {
+    "id": "bayonetta-3",
+    "title": "Bayonetta 3",
+    "genres": ["Экшен"]
+  },
+  {
+    "id": "astral-chain",
+    "title": "Astral Chain",
+    "genres": ["Экшен", "RPG"]
+  },
+  {
+    "id": "zelda-links-awakening",
+    "title": "The Legend of Zelda: Link's Awakening",
+    "genres": ["Приключения", "RPG"]
+  },
+  {
+    "id": "zelda-skyward-sword-hd",
+    "title": "The Legend of Zelda: Skyward Sword HD",
+    "genres": ["Приключения", "Экшен"]
+  },
+  {
+    "id": "super-mario-3d-all-stars",
+    "title": "Super Mario 3D All-Stars",
+    "genres": ["Платформер"]
+  },
+  {
+    "id": "captain-toad-treasure-tracker",
+    "title": "Captain Toad: Treasure Tracker",
+    "genres": ["Головоломка", "Приключения"]
+  },
+  {
+    "id": "paper-mario-the-origami-king",
+    "title": "Paper Mario: The Origami King",
+    "genres": ["RPG", "Приключения"]
+  },
+  {
+    "id": "pokemon-brilliant-diamond-shining-pearl",
+    "title": "Pokémon Brilliant Diamond / Shining Pearl",
+    "genres": ["RPG", "Приключения"]
+  },
+  {
+    "id": "princess-peach-showtime",
+    "title": "Princess Peach: Showtime!",
+    "genres": ["Экшен", "Приключения"]
+  },
+  {
+    "id": "emio-the-smiling-man",
+    "title": "Emio – The Smiling Man: Famicom Detective Club",
+    "genres": ["Приключения"]
+  },
+  {
+    "id": "endless-ocean-luminous",
+    "title": "Endless Ocean Luminous",
+    "genres": ["Приключения", "Симулятор"]
+  },
+  {
+    "id": "arms",
+    "title": "ARMS",
+    "genres": ["Файтинг", "Спорт"]
+  },
+  {
+    "id": "mario-golf-super-rush",
+    "title": "Mario Golf: Super Rush",
+    "genres": ["Спорт"]
+  },
+  {
+    "id": "mario-strikers-battle-league",
+    "title": "Mario Strikers: Battle League",
+    "genres": ["Спорт"]
+  },
+  {
+    "id": "warioware-get-it-together",
+    "title": "WarioWare: Get It Together!",
+    "genres": ["Головоломка", "Мультиплеер"]
+  },
+  {
+    "id": "cadence-of-hyrule",
+    "title": "Cadence of Hyrule",
+    "genres": ["Рогалик", "Приключения"]
+  },
+  {
+    "id": "advance-wars-re-boot-camp",
+    "title": "Advance Wars 1+2: Re-Boot Camp",
+    "genres": ["Стратегия"]
+  },
+  {
+    "id": "clubhouse-games-51",
+    "title": "Clubhouse Games: 51 Worldwide Classics",
+    "genres": ["Мультиплеер", "Головоломка"]
+  },
+  {
+    "id": "minecraft",
+    "title": "Minecraft",
+    "genres": ["Песочница", "Выживание"]
+  },
+  {
+    "id": "hades",
+    "title": "Hades",
+    "genres": ["Рогалик", "Экшен"],
+    "steamAppId": 1145360
+  },
+  {
+    "id": "hollow-knight",
+    "title": "Hollow Knight",
+    "genres": ["Метроидвания", "Платформер"],
+    "steamAppId": 367520
+  },
+  {
+    "id": "celeste",
+    "title": "Celeste",
+    "genres": ["Платформер", "Инди"],
+    "steamAppId": 504230
+  },
+  {
+    "id": "stardew-valley",
+    "title": "Stardew Valley",
+    "genres": ["Симулятор", "Инди"],
+    "steamAppId": 413150
+  },
+  {
+    "id": "dead-cells",
+    "title": "Dead Cells",
+    "genres": ["Рогалик", "Экшен"],
+    "steamAppId": 588650
+  },
+  {
+    "id": "cuphead",
+    "title": "Cuphead",
+    "genres": ["Экшен", "Платформер"],
+    "steamAppId": 268910
+  },
+  {
+    "id": "undertale",
+    "title": "Undertale",
+    "genres": ["RPG", "Инди"],
+    "steamAppId": 391540
+  },
+  {
+    "id": "terraria",
+    "title": "Terraria",
+    "genres": ["Песочница", "Приключения"],
+    "steamAppId": 105600
+  },
+  {
+    "id": "doom-eternal",
+    "title": "DOOM Eternal",
+    "genres": ["Экшен"],
+    "steamAppId": 782330
+  },
+  {
+    "id": "the-witcher-3",
+    "title": "Ведьмак 3: Дикая Охота",
+    "genres": ["RPG", "Открытый мир"],
+    "steamAppId": 292030
+  },
+  {
+    "id": "skyrim",
+    "title": "The Elder Scrolls V: Skyrim",
+    "genres": ["RPG", "Открытый мир"],
+    "steamAppId": 489830
+  },
+  {
+    "id": "monster-hunter-rise",
+    "title": "Monster Hunter Rise",
+    "genres": ["RPG", "Экшен"],
+    "steamAppId": 1446780
+  },
+  {
+    "id": "among-us",
+    "title": "Among Us",
+    "genres": ["Мультиплеер", "Инди"],
+    "steamAppId": 945360
+  },
+  {
+    "id": "slay-the-spire",
+    "title": "Slay the Spire",
+    "genres": ["Рогалик", "Стратегия"],
+    "steamAppId": 646570
+  },
+  {
+    "id": "overcooked-2",
+    "title": "Overcooked! 2",
+    "genres": ["Кооператив", "Симулятор"],
+    "steamAppId": 728880
+  },
+  {
+    "id": "sonic-mania",
+    "title": "Sonic Mania",
+    "genres": ["Платформер"],
+    "steamAppId": 584400
+  },
+  {
+    "id": "crash-bandicoot-n-sane-trilogy",
+    "title": "Crash Bandicoot N. Sane Trilogy",
+    "genres": ["Платформер"],
+    "steamAppId": 731490
+  }
+]

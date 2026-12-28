@@ -1,7 +1,16 @@
 "use client";
 
-import Image from "next/image";
-import { Clock, Heart, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import {
+  Clock,
+  ExternalLink,
+  Heart,
+  Languages,
+  ListPlus,
+  MoreVertical,
+  Pencil,
+  Play,
+  Trash2,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,6 +20,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { GameCover } from "@/components/game-cover";
 import {
   PLATFORMS,
   STATUSES,
@@ -19,6 +29,7 @@ import {
   scoreLabel,
 } from "@/lib/gaming-diary";
 import type { GameEntry } from "@/lib/gaming-diary-types";
+import { steamSearchUrl, steamStoreUrl } from "@/lib/steam-covers";
 import { cn } from "@/lib/utils";
 
 const STATUS_STYLES: Record<GameEntry["status"], string> = {
@@ -28,23 +39,31 @@ const STATUS_STYLES: Record<GameEntry["status"], string> = {
   planned: "bg-violet-500/15 text-violet-700 dark:text-violet-400",
 };
 
+function formatLanguages(languages: string[]): string {
+  if (languages.length <= 2) return languages.join(", ");
+  return `${languages.slice(0, 2).join(", ")} +${languages.length - 2}`;
+}
+
 export function ScoreRing({ score }: { score: number }) {
   const clamped = Math.min(10, Math.max(0, score));
   const deg = Math.round(clamped * 36);
   const color =
     clamped >= 8 ? "#10b981" : clamped >= 5 ? "#f59e0b" : "#ef4444";
+  const rated = clamped > 0;
   return (
     <div
       role="img"
-      aria-label={`Оценка ${clamped.toFixed(1)} из 10`}
+      aria-label={rated ? `Оценка ${clamped.toFixed(1)} из 10` : "Без оценки"}
       className="relative grid h-16 w-16 shrink-0 place-items-center rounded-full"
       style={{
-        background: `conic-gradient(${color} ${deg}%, hsl(var(--muted)) ${deg}%)`,
+        background: rated
+          ? `conic-gradient(${color} ${deg}%, hsl(var(--muted)) ${deg}%)`
+          : "hsl(var(--muted))",
       }}
     >
       <div className="grid h-[52px] w-[52px] place-items-center rounded-full bg-card">
         <span className="text-base font-bold tabular-nums leading-none">
-          {clamped.toFixed(1)}
+          {rated ? clamped.toFixed(1) : "—"}
         </span>
         <span className="text-[10px] leading-none text-muted-foreground">
           из 10
@@ -60,28 +79,34 @@ export function EntryCard({
   onEdit,
   onDelete,
   onToggleFavorite,
+  onMoveToBacklog,
+  onStartPlaying,
 }: {
   entry: GameEntry;
   onOpen: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onToggleFavorite: () => void;
+  onMoveToBacklog?: () => void;
+  onStartPlaying?: () => void;
 }) {
   const score = averageScore(entry);
   const statusLabel = STATUSES.find((s) => s.value === entry.status)?.label ?? "";
   const platformLabel =
     PLATFORMS.find((p) => p.value === entry.platform)?.label ?? "";
+  const steamHref = entry.steamAppId
+    ? steamStoreUrl(entry.steamAppId)
+    : steamSearchUrl(entry.title);
 
   return (
     <div className="group relative flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
-      {entry.cover && (
-        <Image
+      {(entry.cover || entry.steamAppId) && (
+        <GameCover
           src={entry.cover}
-          alt=""
-          width={920}
-          height={430}
-          sizes="(max-width: 896px) 100vw, 860px"
-          className="-mx-4 -mt-4 mb-4 aspect-[460/215] w-full rounded-t-xl object-cover"
+          appId={entry.steamAppId}
+          title={entry.title}
+          quality="hero"
+          className="-mx-4 -mt-4 mb-4 aspect-[16/7] w-full rounded-t-xl"
         />
       )}
       <div className="flex items-start gap-4">
@@ -120,6 +145,15 @@ export function EntryCard({
                   {formatHours(entry.hours)}
                 </span>
               )}
+              {entry.languages.length > 0 && (
+                <span
+                  className="inline-flex items-center gap-1"
+                  title={entry.languages.join(", ")}
+                >
+                  <Languages className="h-3 w-3" aria-hidden />
+                  {formatLanguages(entry.languages)}
+                </span>
+              )}
             </div>
             <p className="mt-1 text-xs font-medium text-muted-foreground">
               {scoreLabel(score)}
@@ -145,6 +179,11 @@ export function EntryCard({
               <Heart aria-hidden />
               {entry.favorite ? "Убрать из любимых" : "В любимые"}
             </DropdownMenuItem>
+            {entry.status !== "planned" && onMoveToBacklog && (
+              <DropdownMenuItem onSelect={onMoveToBacklog}>
+                <ListPlus aria-hidden /> Хочу поиграть
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem
               onSelect={onDelete}
               className="text-destructive focus:text-destructive"
@@ -161,9 +200,23 @@ export function EntryCard({
           onClick={onOpen}
           className="mt-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <p className="line-clamp-2 text-sm text-muted-foreground">
-            {entry.review.trim() || entry.description}
-          </p>
+          {entry.review.trim().length > 0 && (
+            <p className="line-clamp-2 text-sm text-muted-foreground">
+              {entry.review.trim()}
+            </p>
+          )}
+          {entry.description && (
+            <p
+              className={cn(
+                "line-clamp-2 text-muted-foreground",
+                entry.review.trim().length > 0
+                  ? "mt-1 text-xs"
+                  : "text-sm"
+              )}
+            >
+              {entry.description}
+            </p>
+          )}
         </button>
       )}
 
@@ -190,18 +243,44 @@ export function EntryCard({
         </div>
       )}
 
-      {entry.tags.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {entry.tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        {entry.tags.length > 0 ? (
+          <div className="flex flex-wrap gap-1.5">
+            {entry.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <span />
+        )}
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          {entry.status === "planned" && onStartPlaying && (
+            <Button
+              type="button"
+              size="sm"
+              className="h-7 px-2.5 text-xs"
+              onClick={onStartPlaying}
             >
-              {tag}
-            </span>
-          ))}
+              <Play className="h-3.5 w-3.5" aria-hidden /> Начать играть
+            </Button>
+          )}
+          <a
+            href={steamHref}
+            target="_blank"
+            rel="noreferrer"
+            onClick={(event) => event.stopPropagation()}
+            className="inline-flex items-center gap-1 text-xs font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {entry.steamAppId ? "Открыть в Steam" : "Найти в Steam"}
+            <ExternalLink className="h-3 w-3" aria-hidden />
+          </a>
         </div>
-      )}
+      </div>
     </div>
   );
 }

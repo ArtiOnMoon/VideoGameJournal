@@ -1,6 +1,7 @@
 "use client";
 
 import catalogJson from "@/data/game-catalog.json";
+import { steamCoverUrl } from "./steam-covers";
 
 /** Игра каталога для опроса. */
 export interface CatalogGame {
@@ -32,16 +33,42 @@ const STATIC_GAMES: CatalogGame[] = (
   .map((g) => ({
     appid: g.appid,
     title: g.title,
-    cover: g.cover.startsWith("https://") ? g.cover : null,
-    genres: Array.isArray(g.genres) ? g.genres.filter((x) => typeof x === "string") : [],
+    cover: steamCoverUrl(g.appid, "capsule"),
+    genres: Array.isArray(g.genres)
+      ? g.genres.filter((x) => typeof x === "string")
+      : [],
   }));
 
 export function staticCatalog(): CatalogGame[] {
   return STATIC_GAMES;
 }
 
+function normalizeTitle(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+const staticByAppId = new Map<number, CatalogGame>(
+  STATIC_GAMES.map((game) => [game.appid, game])
+);
+const staticByTitle = new Map<string, CatalogGame>();
+
+for (const game of STATIC_GAMES) {
+  const key = normalizeTitle(game.title);
+  if (!staticByTitle.has(key)) staticByTitle.set(key, game);
+}
+
+export function findStaticCatalogGame(appid: number): CatalogGame | undefined {
+  return staticByAppId.get(appid);
+}
+
+export function findStaticCatalogGameByTitle(
+  title: string
+): CatalogGame | undefined {
+  return staticByTitle.get(normalizeTitle(title));
+}
+
 function coverForApp(appid: number): string {
-  return `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`;
+  return steamCoverUrl(appid, "capsule");
 }
 
 let dynamicPromise: Promise<CatalogGame[]> | null = null;
@@ -70,13 +97,17 @@ export function fetchDynamicCatalog(): Promise<CatalogGame[]> {
         const title = typeof rec.name === "string" ? rec.name.trim() : "";
         if (!Number.isInteger(appid) || appid <= 0 || !title || seen.has(appid)) continue;
         seen.add(appid);
+        const localGenres = Array.isArray(rec.genres)
+          ? rec.genres.filter((x): x is string => typeof x === "string")
+          : [];
         games.push({
           appid,
           title,
           cover: coverForApp(appid),
-          genres: Array.isArray(rec.genres)
-            ? rec.genres.filter((x): x is string => typeof x === "string")
-            : [],
+          genres:
+            localGenres.length > 0
+              ? localGenres
+              : findStaticCatalogGame(appid)?.genres ?? [],
         });
       }
       if (games.length === 0) {

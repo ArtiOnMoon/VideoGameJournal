@@ -152,6 +152,9 @@ export function answerToEntry(answer: SurveyAnswer, platform: GamePlatform): Gam
     favorite: answer.reaction === "favorite",
     cover: answer.cover,
     description: null,
+    steamAppId: answer.appid,
+    languages: [],
+    pcRequirements: null,
   }) as GameEntry;
 }
 

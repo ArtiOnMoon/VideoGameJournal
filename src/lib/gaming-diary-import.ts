@@ -63,7 +63,12 @@ const STATUS_ALIASES: Record<string, PlayStatus> = {
   planned: "planned",
   "в планах": "planned",
   "планирую": "planned",
+  "хочу поиграть": "planned",
+  "хочу сыграть": "planned",
+  "бэклог": "planned",
+  "в бэклоге": "planned",
   backlog: "planned",
+  "want to play": "planned",
 };
 
 const PLATFORM_ALIASES: Record<string, GamePlatform> = {

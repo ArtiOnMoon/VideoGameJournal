@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { Search, X } from "lucide-react";
 
+import { GameCover } from "@/components/game-cover";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,9 +20,19 @@ import {
   CRITERIA,
   PLATFORMS,
   STATUSES,
+  mergeTags,
   scoreLabel,
 } from "@/lib/gaming-diary";
-import type { GameEntry, GamePlatform, PlayStatus } from "@/lib/gaming-diary-types";
+import {
+  findStaticCatalogGame,
+  findStaticCatalogGameByTitle,
+} from "@/lib/game-catalog";
+import type {
+  GameEntry,
+  GamePlatform,
+  PcRequirements,
+  PlayStatus,
+} from "@/lib/gaming-diary-types";
 
 import { cn } from "@/lib/utils";
 import type { GameSuggestion, SteamGameDetails } from "@/lib/steam-types";
@@ -45,6 +55,9 @@ export interface EntryFormValues {
   favorite: boolean;
   cover: string | null;
   description: string | null;
+  steamAppId: number | null;
+  languages: string[];
+  pcRequirements: PcRequirements | null;
 }
 
 export function entryToForm(entry: GameEntry): EntryFormValues {
@@ -62,6 +75,9 @@ export function entryToForm(entry: GameEntry): EntryFormValues {
     favorite: entry.favorite,
     cover: entry.cover,
     description: entry.description,
+    steamAppId: entry.steamAppId,
+    languages: entry.languages,
+    pcRequirements: entry.pcRequirements,
   };
 }
 
@@ -85,6 +101,9 @@ export function formToEntry(
     favorite: values.favorite,
     cover: values.cover,
     description: values.description,
+    steamAppId: values.steamAppId,
+    languages: values.languages,
+    pcRequirements: values.pcRequirements,
   };
 }
 
@@ -240,6 +259,7 @@ function GameTitleAutocomplete({
   title,
   cover,
   description,
+  steamAppId,
   onTitleChange,
   onPick,
   onCoverLoaded,
@@ -248,6 +268,7 @@ function GameTitleAutocomplete({
   title: string;
   cover: string | null;
   description: string | null;
+  steamAppId: number | null;
   onTitleChange: (title: string) => void;
   onPick: (suggestion: GameSuggestion) => void;
   onCoverLoaded: (details: SteamGameDetails) => void;
@@ -257,11 +278,13 @@ function GameTitleAutocomplete({
   const [open, setOpen] = useState(false);
   const [highlighted, setHighlighted] = useState(-1);
   const [loading, setLoading] = useState(false);
+  const [detailsLoading, setDetailsLoading] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const detailsCache = useRef(new Map<number, SteamGameDetails>());
   const latestTitleRef = useRef(title);
   const onCoverLoadedRef = useRef(onCoverLoaded);
+  const detailsRequestRef = useRef(0);
 
   useEffect(() => {
     latestTitleRef.current = title;
@@ -357,6 +380,35 @@ function GameTitleAutocomplete({
     setHighlighted(-1);
     onPick(suggestion);
     inputRef.current?.blur();
+
+    const cached = detailsCache.current.get(suggestion.appId);
+    if (cached) {
+      setDetailsLoading(false);
+      onCoverLoadedRef.current(cached);
+      return;
+    }
+    const requestId = ++detailsRequestRef.current;
+    setDetailsLoading(true);
+    fetch(`/api/games/${suggestion.appId}`)
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return (await response.json()) as SteamGameDetails;
+      })
+      .then((data) => {
+        if (!data || typeof data !== "object") return;
+        detailsCache.current.set(suggestion.appId, data);
+        if (requestId === detailsRequestRef.current) {
+          onCoverLoadedRef.current(data);
+        }
+      })
+      .catch(() => {
+        // без описания/языков подсказки и ручной ввод продолжают работать
+      })
+      .finally(() => {
+        if (requestId === detailsRequestRef.current) {
+          setDetailsLoading(false);
+        }
+      });
   };
 
   return (
@@ -372,6 +424,8 @@ function GameTitleAutocomplete({
         autoFocus
         onChange={(e) => {
           const value = e.target.value;
+          detailsRequestRef.current += 1;
+          setDetailsLoading(false);
           onTitleChange(value);
           setHighlighted(-1);
           const hasTerm = value.trim().length >= 2;
@@ -423,12 +477,12 @@ function GameTitleAutocomplete({
               onClick={() => choose(s)}
             >
               {s.image ? (
-                <Image
+                <GameCover
+                  appId={s.appId}
                   src={s.image}
-                  alt=""
-                  width={46}
-                  height={17}
-                  className="h-[17px] w-[46px] shrink-0 rounded-[2px] object-cover"
+                  title={s.name}
+                  quality="tiny"
+                  className="h-[17px] w-[46px] shrink-0 overflow-hidden rounded-[2px]"
                 />
               ) : (
                 <span className="grid h-[17px] w-[46px] shrink-0 place-items-center rounded-[2px] bg-muted">
@@ -442,21 +496,24 @@ function GameTitleAutocomplete({
       )}
       {cover && (
         <div className="flex items-center gap-2 rounded-md border bg-muted/40 p-2">
-          <Image
+          <GameCover
+            appId={steamAppId}
             src={cover}
-            alt=""
-            width={92}
-            height={43}
-            className="h-[34px] w-[73px] shrink-0 rounded object-cover"
+            title={title}
+            quality="header"
+            className="h-[34px] w-[73px] shrink-0 overflow-hidden rounded"
           />
           <span className="min-w-0 flex-1 text-xs text-muted-foreground">
-            Обложка из Steam подключена
-            {description ? ", описание загружено" : ""}
+            {detailsLoading
+              ? "Загружаю данные из Steam…"
+              : description
+                ? "Обложка из Steam подключена, описание загружено"
+                : "Обложка из Steam подключена"}
           </span>
           <button
             type="button"
             onClick={onClearArtwork}
-            aria-label="Убрать обложку из Steam"
+            aria-label="Убрать данные из Steam"
             className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:text-destructive"
           >
             <X className="h-3.5 w-3.5" aria-hidden />
@@ -498,21 +555,56 @@ export function EntryForm({
         title={values.title}
         cover={values.cover}
         description={values.description}
+        steamAppId={values.steamAppId}
         onTitleChange={(title) => patch({ title })}
-        onPick={(suggestion) =>
+        onPick={(suggestion) => {
+          const known =
+            findStaticCatalogGame(suggestion.appId) ??
+            findStaticCatalogGameByTitle(suggestion.name);
           patch({
             title: suggestion.name,
+            steamAppId: suggestion.appId,
             cover: suggestion.image || null,
             description: null,
-          })
-        }
-        onCoverLoaded={(details) =>
+            languages: [],
+            pcRequirements: null,
+            tags: mergeTags(values.tags, known?.genres ?? []),
+          });
+        }}
+        onCoverLoaded={(details) => {
+          const currentTitle = values.title.trim().toLowerCase();
+          const matchesTitle =
+            currentTitle !== "" &&
+            currentTitle === details.name.trim().toLowerCase();
+          if (
+            values.steamAppId !== null &&
+            values.steamAppId !== details.appId &&
+            !matchesTitle
+          ) {
+            return;
+          }
           patch({
-            cover: details.cover ?? null,
-            description: details.description ?? null,
+            steamAppId: details.appId,
+            title: values.title.trim() ? values.title : details.name,
+            cover: details.cover ?? values.cover,
+            description: details.description ?? values.description,
+            languages:
+              details.languages.length > 0
+                ? details.languages
+                : values.languages,
+            pcRequirements: details.pcRequirements ?? values.pcRequirements,
+            tags: mergeTags(values.tags, details.genres),
+          });
+        }}
+        onClearArtwork={() =>
+          patch({
+            cover: null,
+            description: null,
+            steamAppId: null,
+            languages: [],
+            pcRequirements: null,
           })
         }
-        onClearArtwork={() => patch({ cover: null, description: null })}
       />
 
       <div className="grid grid-cols-2 gap-3">
