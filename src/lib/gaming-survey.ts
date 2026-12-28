@@ -36,6 +36,8 @@ export interface SurveyAnswer {
   status: GameEntry["status"];
   hours: number;
   score: number;
+  /** Короткий комментарий пользователя — попадает в review записи */
+  comment: string;
   answeredAt: string;
 }
 
@@ -93,6 +95,8 @@ export function loadSurveyState(): SurveyState | null {
             : "completed",
           hours: Number.isFinite(hours) && hours > 0 ? hours : 0,
           score: Number.isFinite(score) ? Math.min(10, Math.max(1, score)) : 5,
+          comment:
+            typeof item.comment === "string" ? item.comment.slice(0, 2000) : "",
           answeredAt: typeof item.answeredAt === "string" ? item.answeredAt : new Date().toISOString(),
         });
       }
@@ -141,7 +145,7 @@ export function answerToEntry(answer: SurveyAnswer, platform: GamePlatform): Gam
       atmosphere: answer.score,
       replay: answer.score,
     },
-    review: "",
+    review: answer.comment,
     pros: [],
     cons: [],
     tags: answer.genres.slice(0, 8),

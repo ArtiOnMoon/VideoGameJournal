@@ -1,0 +1,236 @@
+diff --git a/package.json b/package.json
+index e98f508..3228e5a 100644
+--- a/package.json
++++ b/package.json
+@@ -11,6 +11,7 @@
+     "start": "next start",
+     "format": "bunx prettier --write . --ignore-unknown",
+     "build": "next build",
++    "build:static": "rm -rf src/app/api && STATIC_EXPORT=true next build",
+     "dev": "next dev",
+     "lint": "eslint .",
+     "typecheck": "tsc --noEmit",
+diff --git a/src/components/gaming-diary/export-survey-dialog.tsx b/src/components/gaming-diary/export-survey-dialog.tsx
+index d21e60d..ef09f77 100644
+--- a/src/components/gaming-diary/export-survey-dialog.tsx
++++ b/src/components/gaming-diary/export-survey-dialog.tsx
+@@ -1,6 +1,6 @@
+ "use client";
+ 
+-import { useCallback, useEffect, useMemo, useState } from "react";
++import { useCallback, useMemo, useState } from "react";
+ import Image from "next/image";
+ import {
+   ArrowRight,
+@@ -121,8 +121,12 @@ export function ExportSurveyDialog({
+   onAddToDiary,
+ }: ExportSurveyDialogProps) {
+   const [phase, setPhase] = useState<Phase>("intro");
+-  const [state, setState] = useState<SurveyState>(emptySurveyState());
+-  const [hasSaved, setHasSaved] = useState(false);
++  // Компонент монтируется заново при каждом открытии (key у родителя),
++  // поэтому сохранённый опрос подхватывается ленивой инициализацией.
++  const [state, setState] = useState<SurveyState>(
++    () => loadSurveyState() ?? emptySurveyState()
++  );
++  const hasSaved = state.answers.length > 0 || state.skipped.length > 0;
+   const [catalog, setCatalog] = useState<CatalogGame[]>(staticCatalog());
+   const [loadingCatalog, setLoadingCatalog] = useState(false);
+   const [current, setCurrent] = useState<CatalogGame | null>(null);
+@@ -130,6 +134,7 @@ export function ExportSurveyDialog({
+   const [score, setScore] = useState(8);
+   const [status, setStatus] = useState<PlayStatus>("completed");
+   const [hours, setHours] = useState(0);
++  const [comment, setComment] = useState("");
+   const [jsonPreview, setJsonPreview] = useState("");
+ 
+   const handleOpenChange = (next: boolean) => {
+@@ -141,19 +146,6 @@ export function ExportSurveyDialog({
+     onOpenChange(next);
+   };
+ 
+-  // при открытии диалога — подхватить сохранённый опрос
+-  useEffect(() => {
+-    if (!open) return;
+-    const saved = loadSurveyState();
+-    if (saved) {
+-      setState(saved);
+-      setHasSaved(true);
+-    } else {
+-      setState(emptySurveyState());
+-      setHasSaved(false);
+-    }
+-  }, [open]);
+-
+   const startSurvey = useCallback(
+     async (source: CatalogSource, restored: SurveyState | null) => {
+       setLoadingCatalog(true);
+@@ -175,6 +167,7 @@ export function ExportSurveyDialog({
+       }
+       setCurrent(nextGame);
+       setReaction(null);
++      setComment("");
+       setPhase("card");
+     },
+     []
+@@ -194,6 +187,7 @@ export function ExportSurveyDialog({
+             status,
+             hours,
+             score,
++            comment,
+             answeredAt: new Date().toISOString(),
+           },
+           ...state.answers,
+@@ -203,13 +197,14 @@ export function ExportSurveyDialog({
+       saveSurveyState(next);
+       const nextGame = pickNextGame(catalog, next);
+       setReaction(null);
++      setComment("");
+       if (!nextGame) {
+         setPhase("done");
+         return;
+       }
+       setCurrent(nextGame);
+     },
+-    [catalog, state, status, score, hours]
++    [catalog, state, status, score, hours, comment]
+   );
+ 
+   const skip = useCallback(
+@@ -222,6 +217,7 @@ export function ExportSurveyDialog({
+       saveSurveyState(next);
+       const nextGame = pickNextGame(catalog, next);
+       setReaction(null);
++      setComment("");
+       if (!nextGame) {
+         setPhase("done");
+         return;
+@@ -270,7 +266,7 @@ export function ExportSurveyDialog({
+     setPhase("intro");
+     setCurrent(null);
+     setReaction(null);
+-    setHasSaved(false);
++    setComment("");
+   };
+ 
+   const totalCatalog = catalog.length;
+@@ -488,6 +484,17 @@ export function ExportSurveyDialog({
+                     ))}
+                   </div>
+                 </div>
++                <div className="space-y-2">
++                  <Label htmlFor="survey-comment">Комментарий (необязательно)</Label>
++                  <Textarea
++                    id="survey-comment"
++                    value={comment}
++                    placeholder="Пара слов об игре — попадёт в «Впечатления» записи"
++                    rows={2}
++                    maxLength={2000}
++                    onChange={(e) => setComment(e.target.value)}
++                  />
++                </div>
+                 <Button className="w-full" onClick={() => answer(current, reaction)}>
+                   <Check aria-hidden /> В список
+                   {hours > 0 && ` · ${formatHours(hours)}`}
+@@ -536,14 +543,18 @@ export function ExportSurveyDialog({
+ 
+                 <ul className="max-h-40 space-y-1 overflow-y-auto rounded-xl border p-3 text-sm">
+                   {[...state.answers].reverse().map((a) => (
+-                    <li
+-                      key={a.appid}
+-                      className="flex items-baseline justify-between gap-2"
+-                    >
+-                      <span className="min-w-0 flex-1 truncate">{a.title}</span>
+-                      <span className="shrink-0 text-muted-foreground">
+-                        {a.score}/10 · {formatHours(a.hours)}
+-                      </span>
++                    <li key={a.appid} className="space-y-0.5">
++                      <div className="flex items-baseline justify-between gap-2">
++                        <span className="min-w-0 flex-1 truncate">{a.title}</span>
++                        <span className="shrink-0 text-muted-foreground">
++                          {a.score}/10 · {formatHours(a.hours)}
++                        </span>
++                      </div>
++                      {a.comment && (
++                        <p className="truncate text-xs italic text-muted-foreground">
++                          {a.comment}
++                        </p>
++                      )}
+                     </li>
+                   ))}
+                 </ul>
+diff --git a/src/components/gaming-diary/gaming-diary-app.tsx b/src/components/gaming-diary/gaming-diary-app.tsx
+index 2874392..70d20fd 100644
+--- a/src/components/gaming-diary/gaming-diary-app.tsx
++++ b/src/components/gaming-diary/gaming-diary-app.tsx
+@@ -75,6 +75,13 @@ export function GamingDiaryApp() {
+   const [formValues, setFormValues] = useState<EntryFormValues | null>(null);
+   const [importOpen, setImportOpen] = useState(false);
+   const [surveyOpen, setSurveyOpen] = useState(false);
++  // инкремент при каждом открытии: диалог опроса монтируется заново
++  // и подхватывает сохранённый прогресс из localStorage
++  const [surveySession, setSurveySession] = useState(0);
++  const openSurvey = () => {
++    setSurveySession((session) => session + 1);
++    setSurveyOpen(true);
++  };
+ 
+   useEffect(() => {
+     ensureTestEntry();
+@@ -176,7 +183,7 @@ export function GamingDiaryApp() {
+           </div>
+         </div>
+         <div className="flex flex-wrap items-center gap-2">
+-          <Button variant="outline" size="lg" onClick={() => setSurveyOpen(true)}>
++          <Button variant="outline" size="lg" onClick={openSurvey}>
+             <Sparkles aria-hidden /> Подбор игр
+           </Button>
+           <Button variant="outline" size="lg" onClick={() => setImportOpen(true)}>
+@@ -220,7 +227,7 @@ export function GamingDiaryApp() {
+             <Button onClick={openAdd}>
+               <Plus aria-hidden /> Добавить игру
+             </Button>
+-            <Button variant="outline" onClick={() => setSurveyOpen(true)}>
++            <Button variant="outline" onClick={openSurvey}>
+               <Sparkles aria-hidden /> Подобрать игры
+             </Button>
+             <Button variant="outline" onClick={() => setImportOpen(true)}>
+@@ -326,6 +333,7 @@ export function GamingDiaryApp() {
+       />
+ 
+       <ExportSurveyDialog
++        key={surveySession}
+         open={surveyOpen}
+         onOpenChange={setSurveyOpen}
+         onAddToDiary={addToDiaryFromSurvey}
+diff --git a/src/lib/gaming-survey.ts b/src/lib/gaming-survey.ts
+index 247f2f0..734404f 100644
+--- a/src/lib/gaming-survey.ts
++++ b/src/lib/gaming-survey.ts
+@@ -36,6 +36,8 @@ export interface SurveyAnswer {
+   status: GameEntry["status"];
+   hours: number;
+   score: number;
++  /** Короткий комментарий пользователя — попадает в review записи */
++  comment: string;
+   answeredAt: string;
+ }
+ 
+@@ -93,6 +95,8 @@ export function loadSurveyState(): SurveyState | null {
+             : "completed",
+           hours: Number.isFinite(hours) && hours > 0 ? hours : 0,
+           score: Number.isFinite(score) ? Math.min(10, Math.max(1, score)) : 5,
++          comment:
++            typeof item.comment === "string" ? item.comment.slice(0, 2000) : "",
+           answeredAt: typeof item.answeredAt === "string" ? item.answeredAt : new Date().toISOString(),
+         });
+       }
+@@ -141,7 +145,7 @@ export function answerToEntry(answer: SurveyAnswer, platform: GamePlatform): Gam
+       atmosphere: answer.score,
+       replay: answer.score,
+     },
+-    review: "",
++    review: answer.comment,
+     pros: [],
+     cons: [],
+     tags: answer.genres.slice(0, 8),

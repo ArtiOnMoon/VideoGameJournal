@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   ArrowRight,
@@ -121,8 +121,12 @@ export function ExportSurveyDialog({
   onAddToDiary,
 }: ExportSurveyDialogProps) {
   const [phase, setPhase] = useState<Phase>("intro");
-  const [state, setState] = useState<SurveyState>(emptySurveyState());
-  const [hasSaved, setHasSaved] = useState(false);
+  // Компонент монтируется заново при каждом открытии (key у родителя),
+  // поэтому сохранённый опрос подхватывается ленивой инициализацией.
+  const [state, setState] = useState<SurveyState>(
+    () => loadSurveyState() ?? emptySurveyState()
+  );
+  const hasSaved = state.answers.length > 0 || state.skipped.length > 0;
   const [catalog, setCatalog] = useState<CatalogGame[]>(staticCatalog());
   const [loadingCatalog, setLoadingCatalog] = useState(false);
   const [current, setCurrent] = useState<CatalogGame | null>(null);
@@ -130,6 +134,7 @@ export function ExportSurveyDialog({
   const [score, setScore] = useState(8);
   const [status, setStatus] = useState<PlayStatus>("completed");
   const [hours, setHours] = useState(0);
+  const [comment, setComment] = useState("");
   const [jsonPreview, setJsonPreview] = useState("");
 
   const handleOpenChange = (next: boolean) => {
@@ -140,19 +145,6 @@ export function ExportSurveyDialog({
     }
     onOpenChange(next);
   };
-
-  // при открытии диалога — подхватить сохранённый опрос
-  useEffect(() => {
-    if (!open) return;
-    const saved = loadSurveyState();
-    if (saved) {
-      setState(saved);
-      setHasSaved(true);
-    } else {
-      setState(emptySurveyState());
-      setHasSaved(false);
-    }
-  }, [open]);
 
   const startSurvey = useCallback(
     async (source: CatalogSource, restored: SurveyState | null) => {
@@ -175,6 +167,7 @@ export function ExportSurveyDialog({
       }
       setCurrent(nextGame);
       setReaction(null);
+      setComment("");
       setPhase("card");
     },
     []
@@ -194,6 +187,7 @@ export function ExportSurveyDialog({
             status,
             hours,
             score,
+            comment,
             answeredAt: new Date().toISOString(),
           },
           ...state.answers,
@@ -203,13 +197,14 @@ export function ExportSurveyDialog({
       saveSurveyState(next);
       const nextGame = pickNextGame(catalog, next);
       setReaction(null);
+      setComment("");
       if (!nextGame) {
         setPhase("done");
         return;
       }
       setCurrent(nextGame);
     },
-    [catalog, state, status, score, hours]
+    [catalog, state, status, score, hours, comment]
   );
 
   const skip = useCallback(
@@ -222,6 +217,7 @@ export function ExportSurveyDialog({
       saveSurveyState(next);
       const nextGame = pickNextGame(catalog, next);
       setReaction(null);
+      setComment("");
       if (!nextGame) {
         setPhase("done");
         return;
@@ -270,7 +266,7 @@ export function ExportSurveyDialog({
     setPhase("intro");
     setCurrent(null);
     setReaction(null);
-    setHasSaved(false);
+    setComment("");
   };
 
   const totalCatalog = catalog.length;
@@ -488,6 +484,17 @@ export function ExportSurveyDialog({
                     ))}
                   </div>
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="survey-comment">Комментарий (необязательно)</Label>
+                  <Textarea
+                    id="survey-comment"
+                    value={comment}
+                    placeholder="Пара слов об игре — попадёт в «Впечатления» записи"
+                    rows={2}
+                    maxLength={2000}
+                    onChange={(e) => setComment(e.target.value)}
+                  />
+                </div>
                 <Button className="w-full" onClick={() => answer(current, reaction)}>
                   <Check aria-hidden /> В список
                   {hours > 0 && ` · ${formatHours(hours)}`}
@@ -536,14 +543,18 @@ export function ExportSurveyDialog({
 
                 <ul className="max-h-40 space-y-1 overflow-y-auto rounded-xl border p-3 text-sm">
                   {[...state.answers].reverse().map((a) => (
-                    <li
-                      key={a.appid}
-                      className="flex items-baseline justify-between gap-2"
-                    >
-                      <span className="min-w-0 flex-1 truncate">{a.title}</span>
-                      <span className="shrink-0 text-muted-foreground">
-                        {a.score}/10 · {formatHours(a.hours)}
-                      </span>
+                    <li key={a.appid} className="space-y-0.5">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <span className="min-w-0 flex-1 truncate">{a.title}</span>
+                        <span className="shrink-0 text-muted-foreground">
+                          {a.score}/10 · {formatHours(a.hours)}
+                        </span>
+                      </div>
+                      {a.comment && (
+                        <p className="truncate text-xs italic text-muted-foreground">
+                          {a.comment}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>

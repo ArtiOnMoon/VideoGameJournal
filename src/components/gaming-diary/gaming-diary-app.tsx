@@ -75,6 +75,13 @@ export function GamingDiaryApp() {
   const [formValues, setFormValues] = useState<EntryFormValues | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [surveyOpen, setSurveyOpen] = useState(false);
+  // инкремент при каждом открытии: диалог опроса монтируется заново
+  // и подхватывает сохранённый прогресс из localStorage
+  const [surveySession, setSurveySession] = useState(0);
+  const openSurvey = () => {
+    setSurveySession((session) => session + 1);
+    setSurveyOpen(true);
+  };
 
   useEffect(() => {
     ensureTestEntry();
@@ -176,7 +183,7 @@ export function GamingDiaryApp() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="lg" onClick={() => setSurveyOpen(true)}>
+          <Button variant="outline" size="lg" onClick={openSurvey}>
             <Sparkles aria-hidden /> Подбор игр
           </Button>
           <Button variant="outline" size="lg" onClick={() => setImportOpen(true)}>
@@ -220,7 +227,7 @@ export function GamingDiaryApp() {
             <Button onClick={openAdd}>
               <Plus aria-hidden /> Добавить игру
             </Button>
-            <Button variant="outline" onClick={() => setSurveyOpen(true)}>
+            <Button variant="outline" onClick={openSurvey}>
               <Sparkles aria-hidden /> Подобрать игры
             </Button>
             <Button variant="outline" onClick={() => setImportOpen(true)}>
@@ -326,6 +333,7 @@ export function GamingDiaryApp() {
       />
 
       <ExportSurveyDialog
+        key={surveySession}
         open={surveyOpen}
         onOpenChange={setSurveyOpen}
         onAddToDiary={addToDiaryFromSurvey}
