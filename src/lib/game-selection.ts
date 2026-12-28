@@ -67,6 +67,47 @@ export function selectionFromSwitch(games: SwitchGame[]): SelectionGame[] {
   return games.map(switchGameToSelection);
 }
 
+function normalizeTitle(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+/** Совпадает ли игра из подбора с уже существующей записью дневника. */
+export function selectionMatchesEntry(
+  game: SelectionGame,
+  entry: GameEntry
+): boolean {
+  if (game.steamAppId !== null && entry.steamAppId === game.steamAppId) {
+    return true;
+  }
+  if (game.switchId && entry.id === `switch-${game.switchId}`) return true;
+  return normalizeTitle(game.title) === normalizeTitle(entry.title);
+}
+
+/**
+ * Убирает из каталога подбора игры, которые уже есть в дневнике/бэклоге.
+ * В подборе должны оставаться только новые, ещё не виденные игры.
+ */
+export function excludeKnownSelectionGames(
+  games: SelectionGame[],
+  entries: GameEntry[]
+): SelectionGame[] {
+  if (entries.length === 0) return games;
+  const appIds = new Set<number>();
+  const titles = new Set<string>();
+  const ids = new Set<string>();
+  for (const entry of entries) {
+    if (entry.steamAppId) appIds.add(entry.steamAppId);
+    titles.add(normalizeTitle(entry.title));
+    ids.add(entry.id);
+  }
+  return games.filter((game) => {
+    if (game.steamAppId !== null && appIds.has(game.steamAppId)) return false;
+    if (game.switchId && ids.has(`switch-${game.switchId}`)) return false;
+    if (titles.has(normalizeTitle(game.title))) return false;
+    return true;
+  });
+}
+
 export function allSelectionGames(catalog: CatalogGame[]): SelectionGame[] {
   return [
     ...selectionFromCatalog(catalog),

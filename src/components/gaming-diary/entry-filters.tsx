@@ -1,6 +1,6 @@
 "use client";
 
-import { Filter, Monitor, Search, X } from "lucide-react";
+import { Filter, Monitor, Search, SlidersHorizontal, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import {
   PLATFORMS,
   SORTS,
@@ -29,6 +30,7 @@ import type {
   GamePlatform,
   StatusFilter,
 } from "@/lib/gaming-diary-types";
+import { cn } from "@/lib/utils";
 
 export interface FilterState {
   query: string;
@@ -66,7 +68,7 @@ export function applyEntryFilters(
       if (!matchesPcHardware(e, pcProfile, filters.hardware)) return false;
     }
     if (query) {
-      const haystack = `${e.title} ${e.review} ${e.description ?? ""} ${e.languages.join(" ")} ${e.tags.join(" ")}`.toLowerCase();
+      const haystack = `${e.title} ${e.review} ${e.description ?? ""} ${e.pros.join(" ")} ${e.cons.join(" ")} ${e.languages.join(" ")} ${e.tags.join(" ")}`.toLowerCase();
       if (!haystack.includes(query)) return false;
     }
     return true;
@@ -100,6 +102,8 @@ export function EntryFilters({
   pcProfile,
   onPcProfileChange,
   hideStatus = false,
+  className,
+  idPrefix = "filter",
 }: {
   filters: FilterState;
   onChange: (filters: FilterState) => void;
@@ -109,6 +113,8 @@ export function EntryFilters({
   pcProfile: PcProfile;
   onPcProfileChange: (profile: PcProfile) => void;
   hideStatus?: boolean;
+  className?: string;
+  idPrefix?: string;
 }) {
   const patch = (p: Partial<FilterState>) => onChange({ ...filters, ...p });
   const isFiltered =
@@ -123,141 +129,189 @@ export function EntryFilters({
     onPcProfileChange({ ...pcProfile, ...p });
 
   return (
-    <div className="space-y-3 rounded-xl border bg-card p-4">
-      <div
-        className={
-          hideStatus
-            ? "grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
-            : "grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-        }
-      >
-        <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="filter-search">Поиск</Label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              aria-hidden
-            />
-            <Input
-              id="filter-search"
-              value={filters.query}
-              placeholder="Название, текст, тег, язык…"
-              className="pl-9"
-              onChange={(e) => patch({ query: e.target.value })}
-            />
-          </div>
+    <div
+      className={cn(
+        "space-y-4 rounded-xl border bg-card p-4 shadow-sm",
+        className
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 text-sm font-semibold">
+          <SlidersHorizontal className="h-4 w-4 text-muted-foreground" aria-hidden />
+          Фильтры
         </div>
-        {!hideStatus && (
-          <div className="space-y-1.5">
-            <Label>Статус</Label>
-            <Select
-              value={filters.status}
-              onValueChange={(v) => patch({ status: v as StatusFilter })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Все статусы</SelectItem>
-                {STATUSES.map((s) => (
-                  <SelectItem key={s.value} value={s.value}>
-                    {s.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
-        <div className="space-y-1.5">
-          <Label>Платформа</Label>
-          <Select
-            value={filters.platform}
-            onValueChange={(v) => patch({ platform: v as GamePlatform | "all" })}
+        {isFiltered && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 px-2 text-xs"
+            onClick={() => onChange({ ...DEFAULT_FILTERS, sort: filters.sort })}
           >
-            <SelectTrigger>
+            <X aria-hidden /> Сбросить
+          </Button>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={`${idPrefix}-search`}>Поиск</Label>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
+          <Input
+            id={`${idPrefix}-search`}
+            value={filters.query}
+            placeholder="Название, текст, тег, язык…"
+            className="pl-9"
+            onChange={(e) => patch({ query: e.target.value })}
+          />
+        </div>
+      </div>
+
+      {!hideStatus && (
+        <div className="space-y-1.5">
+          <Label>Статус</Label>
+          <Select
+            value={filters.status}
+            onValueChange={(v) => patch({ status: v as StatusFilter })}
+          >
+            <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Все платформы</SelectItem>
-              {PLATFORMS.map((p) => (
-                <SelectItem key={p.value} value={p.value}>
-                  {p.label}
+              <SelectItem value="all">Все статусы</SelectItem>
+              {STATUSES.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
+      )}
+
+      <div className="space-y-1.5">
+        <Label>Платформа</Label>
+        <Select
+          value={filters.platform}
+          onValueChange={(v) => patch({ platform: v as GamePlatform | "all" })}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Все платформы</SelectItem>
+            {PLATFORMS.map((p) => (
+              <SelectItem key={p.value} value={p.value}>
+                {p.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label>Сортировка</Label>
+        <Select
+          value={filters.sort}
+          onValueChange={(v) => patch({ sort: v as EntrySort })}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SORTS.map((s) => (
+              <SelectItem key={s.value} value={s.value}>
+                {s.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2">
+        <Label htmlFor={`${idPrefix}-favorites`} className="cursor-pointer text-sm">
+          Только любимые
+        </Label>
+        <Switch
+          id={`${idPrefix}-favorites`}
+          checked={filters.favoritesOnly}
+          onCheckedChange={(checked) => patch({ favoritesOnly: checked })}
+        />
       </div>
 
       {availableTags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <Filter className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
-          {availableTags.map((tag) => {
-            const active = filters.tag === tag;
-            return (
-              <button
-                key={tag}
-                type="button"
-                aria-pressed={active}
-                onClick={() => patch({ tag: active ? null : tag })}
-                className={
-                  active
-                    ? "rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
-                    : "rounded-full border bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-accent"
-                }
-              >
-                {tag}
-              </button>
-            );
-          })}
+        <div className="space-y-1.5">
+          <Label className="flex items-center gap-1.5">
+            <Filter className="h-3.5 w-3.5 text-muted-foreground" aria-hidden />
+            Теги
+          </Label>
+          <div className="flex flex-wrap gap-1.5">
+            {availableTags.map((tag) => {
+              const active = filters.tag === tag;
+              return (
+                <button
+                  key={tag}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => patch({ tag: active ? null : tag })}
+                  className={
+                    active
+                      ? "rounded-full bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground"
+                      : "rounded-full border bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-accent"
+                  }
+                >
+                  {tag}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
-      <div className="space-y-3 rounded-lg border border-dashed p-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="space-y-0.5">
-            <Label className="flex items-center gap-1.5 text-sm">
-              <Monitor className="h-4 w-4" aria-hidden /> Фильтр по железу ПК
-            </Label>
-            <p className="text-xs text-muted-foreground">
-              Показывает игры, которые потянет ваш компьютер (процессор,
-              видеокарта и ОЗУ по требованиям Steam)
-            </p>
-          </div>
-          <Select
-            value={filters.hardware}
-            onValueChange={(v) => patch({ hardware: v as HardwareFilter })}
-          >
-            <SelectTrigger className="h-9 w-[250px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Не фильтровать по железу</SelectItem>
-              <SelectItem value="minimum">Проходит по минимальным</SelectItem>
-              <SelectItem value="recommended">Проходит по рекомендуемым</SelectItem>
-            </SelectContent>
-          </Select>
+      <div className="space-y-2.5 rounded-lg border border-dashed p-3">
+        <div className="space-y-0.5">
+          <Label className="flex items-center gap-1.5 text-sm">
+            <Monitor className="h-4 w-4" aria-hidden /> Фильтр по железу ПК
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            Процессор, видеокарта и ОЗУ по требованиям Steam
+          </p>
         </div>
+        <Select
+          value={filters.hardware}
+          onValueChange={(v) => patch({ hardware: v as HardwareFilter })}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Не фильтровать по железу</SelectItem>
+            <SelectItem value="minimum">Проходит по минимальным</SelectItem>
+            <SelectItem value="recommended">Проходит по рекомендуемым</SelectItem>
+          </SelectContent>
+        </Select>
         {filters.hardware !== "all" && (
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="space-y-1">
-              <Label htmlFor="pc-gpu" className="text-xs">
+          <div className="grid grid-cols-2 gap-2">
+            <div className="col-span-2 space-y-1">
+              <Label htmlFor={`${idPrefix}-pc-gpu`} className="text-xs">
                 Видеокарта
               </Label>
               <Input
-                id="pc-gpu"
+                id={`${idPrefix}-pc-gpu`}
                 value={pcProfile.gpu}
                 placeholder="Например, RTX 3060"
                 maxLength={80}
                 onChange={(e) => updateProfile({ gpu: e.target.value })}
               />
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="pc-cpu" className="text-xs">
+            <div className="col-span-2 space-y-1">
+              <Label htmlFor={`${idPrefix}-pc-cpu`} className="text-xs">
                 Процессор
               </Label>
               <Input
-                id="pc-cpu"
+                id={`${idPrefix}-pc-cpu`}
                 value={pcProfile.cpu}
                 placeholder="Например, Ryzen 5 3600"
                 maxLength={80}
@@ -265,11 +319,11 @@ export function EntryFilters({
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="pc-ram" className="text-xs">
+              <Label htmlFor={`${idPrefix}-pc-ram`} className="text-xs">
                 ОЗУ, ГБ
               </Label>
               <Input
-                id="pc-ram"
+                id={`${idPrefix}-pc-ram`}
                 type="number"
                 min={1}
                 max={2048}
@@ -280,11 +334,11 @@ export function EntryFilters({
               />
             </div>
             <div className="space-y-1">
-              <Label htmlFor="pc-vram" className="text-xs">
+              <Label htmlFor={`${idPrefix}-pc-vram`} className="text-xs">
                 Видеопамять, ГБ
               </Label>
               <Input
-                id="pc-vram"
+                id={`${idPrefix}-pc-vram`}
                 type="number"
                 min={1}
                 max={512}
@@ -298,37 +352,9 @@ export function EntryFilters({
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-muted-foreground">
-          Показано {resultCount} из {totalCount}
-        </p>
-        <div className="flex items-center gap-2">
-          <Select
-            value={filters.sort}
-            onValueChange={(v) => patch({ sort: v as EntrySort })}
-          >
-            <SelectTrigger className="h-9 w-[190px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {SORTS.map((s) => (
-                <SelectItem key={s.value} value={s.value}>
-                  {s.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {isFiltered && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onChange({ ...DEFAULT_FILTERS, sort: filters.sort })}
-            >
-              <X aria-hidden /> Сбросить
-            </Button>
-          )}
-        </div>
-      </div>
+      <p className="text-xs text-muted-foreground">
+        Показано {resultCount} из {totalCount}
+      </p>
     </div>
   );
 }

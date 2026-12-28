@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Check, Search, X } from "lucide-react";
 
 import { GameCover } from "@/components/game-cover";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,10 @@ import {
   findStaticCatalogGame,
   findStaticCatalogGameByTitle,
 } from "@/lib/game-catalog";
+import {
+  CONS_SUGGESTIONS,
+  PROS_SUGGESTIONS,
+} from "@/lib/pros-cons-tags";
 import type {
   GameEntry,
   GamePlatform,
@@ -119,11 +123,13 @@ function TextListEditor({
   placeholder,
   items,
   onChange,
+  suggestions,
 }: {
   label: string;
   placeholder: string;
   items: string[];
   onChange: (items: string[]) => void;
+  suggestions: readonly string[];
 }) {
   const [draft, setDraft] = useState("");
 
@@ -132,6 +138,22 @@ function TextListEditor({
     if (!value || items.length >= MAX_LIST_ITEMS) return;
     onChange([...items, value]);
     setDraft("");
+  };
+
+  const isSelected = (suggestion: string) =>
+    items.some((item) => item.toLowerCase() === suggestion.toLowerCase());
+
+  const toggleSuggestion = (suggestion: string) => {
+    if (isSelected(suggestion)) {
+      onChange(
+        items.filter(
+          (item) => item.toLowerCase() !== suggestion.toLowerCase()
+        )
+      );
+      return;
+    }
+    if (items.length >= MAX_LIST_ITEMS) return;
+    onChange([...items, suggestion]);
   };
 
   return (
@@ -179,6 +201,35 @@ function TextListEditor({
           Добавить
         </Button>
       </div>
+      {suggestions.length > 0 && (
+        <div className="space-y-1.5 pt-1">
+          <p className="text-xs text-muted-foreground">Быстрый выбор</p>
+          <div className="flex flex-wrap gap-1.5">
+            {suggestions.map((suggestion) => {
+              const selected = isSelected(suggestion);
+              const disabled = !selected && items.length >= MAX_LIST_ITEMS;
+              return (
+                <button
+                  key={suggestion}
+                  type="button"
+                  aria-pressed={selected}
+                  disabled={disabled}
+                  onClick={() => toggleSuggestion(suggestion)}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40",
+                    selected
+                      ? "border-primary bg-primary/10 font-medium text-primary"
+                      : "bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                  )}
+                >
+                  {selected && <Check className="h-3 w-3" aria-hidden />}
+                  {suggestion}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -730,12 +781,14 @@ export function EntryForm({
         label="Плюсы"
         placeholder="Что понравилось"
         items={values.pros}
+        suggestions={PROS_SUGGESTIONS}
         onChange={(pros) => patch({ pros })}
       />
       <TextListEditor
         label="Минусы"
         placeholder="Что не понравилось"
         items={values.cons}
+        suggestions={CONS_SUGGESTIONS}
         onChange={(cons) => patch({ cons })}
       />
       <TagsEditor tags={values.tags} onChange={(tags) => patch({ tags })} />

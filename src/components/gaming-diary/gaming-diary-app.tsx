@@ -1,9 +1,35 @@
 "use client";
 
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Gamepad2, Library, ListPlus, Plus, Sparkles, Upload } from "lucide-react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  Gamepad2,
+  LayoutGrid,
+  Library,
+  List,
+  ListPlus,
+  Plus,
+  SlidersHorizontal,
+  Sparkles,
+  Upload,
+  User,
+  X,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -39,6 +65,7 @@ import {
   type EntryFormValues,
 } from "./entry-form";
 import { StatsDashboard } from "./stats-dashboard";
+import { AccountSyncDialog } from "./account-sync-dialog";
 import { ExportSurveyDialog } from "./export-survey-dialog";
 import { ImportDialog } from "./import-dialog";
 import { RecommendationsCarousel } from "./recommendations-carousel";
@@ -64,11 +91,24 @@ import {
   importEntries,
   mergeTags,
   newEntry,
+  replaceAllEntries,
   subscribeEntries,
   toggleEntryFavorite,
   updateEntry,
   type ImportMode,
 } from "@/lib/gaming-diary";
+import {
+  clearAccount,
+  getAccountSnapshot,
+  getServerAccountSnapshot,
+  pushEntries,
+  setAccount,
+  subscribeAccount,
+  syncAccount,
+  updateAccountSyncTime,
+  type AccountSyncResult,
+  type AccountSyncStatus,
+} from "@/lib/account-sync";
 import type { GameEntry, PlayStatus } from "@/lib/gaming-diary-types";
 import type { SteamGameDetails } from "@/lib/steam-types";
 import { cn } from "@/lib/utils";
@@ -146,6 +186,45 @@ type DialogState =
   | { mode: "delete"; entry: GameEntry };
 
 type DiaryView = "diary" | "backlog";
+type EntriesLayout = "list" | "tile";
+
+const LAYOUT_STORAGE_KEY = "gaming-diary:layout:v1";
+
+const layoutListeners = new Set<() => void>();
+let layoutCache: EntriesLayout | null = null;
+
+function getLayoutSnapshot(): EntriesLayout {
+  if (layoutCache === null) {
+    try {
+      const saved = window.localStorage.getItem(LAYOUT_STORAGE_KEY);
+      layoutCache = saved === "tile" || saved === "list" ? saved : "list";
+    } catch {
+      layoutCache = "list";
+    }
+  }
+  return layoutCache;
+}
+
+function getServerLayoutSnapshot(): EntriesLayout {
+  return "list";
+}
+
+function subscribeLayout(listener: () => void): () => void {
+  layoutListeners.add(listener);
+  return () => {
+    layoutListeners.delete(listener);
+  };
+}
+
+function saveLayoutPreference(next: EntriesLayout): void {
+  layoutCache = next;
+  try {
+    window.localStorage.setItem(LAYOUT_STORAGE_KEY, next);
+  } catch {
+    // localStorage недоступен — вид сохранится только до перезагрузки
+  }
+  for (const listener of layoutListeners) listener();
+}
 
 export function GamingDiaryApp() {
   const entries = useSyncExternalStore(
@@ -153,8 +232,21 @@ export function GamingDiaryApp() {
     getEntriesSnapshot,
     getServerEntriesSnapshot
   );
+  const account = useSyncExternalStore(
+    subscribeAccount,
+    getAccountSnapshot,
+    getServerAccountSnapshot
+  );
+  const layout = useSyncExternalStore(
+    subscribeLayout,
+    getLayoutSnapshot,
+    getServerLayoutSnapshot
+  );
   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
   const [view, setView] = useState<DiaryView>("diary");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<AccountSyncStatus>("idle");
   const [dialog, setDialog] = useState<DialogState>({ mode: "closed" });
   const [formValues, setFormValues] = useState<EntryFormValues | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -164,6 +256,10 @@ export function GamingDiaryApp() {
   // инкремент при каждом открытии: диалог опроса монтируется заново
   // и подхватывает сохранённый прогресс из localStorage
   const [surveySession, setSurveySession] = useState(0);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  const readyAccountKeyRef = useRef<string | null>(null);
+  const lastPushedRef = useRef<string | null>(null);
+  const syncErrorNotifiedRef = useRef(false);
   const openSurvey = () => {
     setSurveySession((session) => session + 1);
     setSurveyOpen(true);
@@ -172,6 +268,93 @@ export function GamingDiaryApp() {
   useEffect(() => {
     ensureTestEntry();
   }, []);
+
+  const applyAccountResult = useCallback((result: AccountSyncResult) => {
+    setAccount(result.account);
+    const merged = replaceAllEntries(result.entries);
+    lastPushedRef.current = JSON.stringify(merged);
+    readyAccountKeyRef.current = `${result.account.login}:${result.account.gistId}`;
+    syncErrorNotifiedRef.current = false;
+    setSyncStatus("synced");
+  }, []);
+
+  // При загрузке с сохранённым аккаунтом или после входа подтягиваем Gist
+  // и объединяем записи до того, как включится авто-отправка изменений.
+  useEffect(() => {
+    if (!account) {
+      readyAccountKeyRef.current = null;
+      return;
+    }
+    const key = `${account.login}:${account.gistId}`;
+    if (readyAccountKeyRef.current === key) return;
+    let cancelled = false;
+    void (async () => {
+      setSyncStatus("syncing");
+      try {
+        const result = await syncAccount(account, getEntriesSnapshot());
+        if (cancelled) return;
+        applyAccountResult(result);
+      } catch {
+        if (!cancelled) setSyncStatus("error");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [account, applyAccountResult]);
+
+  // Автоматическая отправка локальных изменений в Gist (с задержкой,
+  // чтобы не отправлять запрос на каждое нажатие клавиши).
+  useEffect(() => {
+    if (!account) return;
+    const key = `${account.login}:${account.gistId}`;
+    if (readyAccountKeyRef.current !== key) return;
+    const serialized = JSON.stringify(entries);
+    if (serialized === lastPushedRef.current) return;
+    const { token, gistId } = account;
+    const timer = window.setTimeout(() => {
+      setSyncStatus("syncing");
+      void (async () => {
+        try {
+          const { updatedAt } = await pushEntries(token, gistId, entries);
+          lastPushedRef.current = serialized;
+          syncErrorNotifiedRef.current = false;
+          updateAccountSyncTime(updatedAt);
+          setSyncStatus("synced");
+        } catch {
+          setSyncStatus("error");
+          if (!syncErrorNotifiedRef.current) {
+            syncErrorNotifiedRef.current = true;
+            toast.error("Не удалось синхронизировать дневник с GitHub");
+          }
+        }
+      })();
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [account, entries]);
+
+  const logoutAccount = () => {
+    clearAccount();
+    readyAccountKeyRef.current = null;
+    lastPushedRef.current = null;
+    syncErrorNotifiedRef.current = false;
+    setSyncStatus("idle");
+  };
+
+  const changeLayout = (next: EntriesLayout) => {
+    saveLayoutPreference(next);
+  };
+
+  const filterByWord = (word: string) => {
+    setFilters((current) => ({
+      ...DEFAULT_FILTERS,
+      sort: current.sort,
+      query: word,
+    }));
+    window.requestAnimationFrame(() => {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  };
 
   // Фоновое дозаполнение старых записей: описание, языки, требования и теги
   // из Steam для тех, у кого уже известен appid (например, из ссылки обложки).
@@ -364,9 +547,17 @@ export function GamingDiaryApp() {
   };
 
   const isFormOpen = dialog.mode === "add" || dialog.mode === "edit";
+  const activeFilterCount = [
+    filters.query.trim() !== "",
+    filters.status !== "all",
+    filters.platform !== "all",
+    filters.tag !== null,
+    filters.favoritesOnly,
+    filters.hardware !== "all",
+  ].filter(Boolean).length;
 
   return (
-    <div className="mx-auto w-full max-w-4xl space-y-6 px-4 py-8 sm:py-10">
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8 sm:py-10">
       <header className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -389,6 +580,25 @@ export function GamingDiaryApp() {
             </Button>
             <Button variant="outline" size="lg" onClick={() => setImportOpen(true)}>
               <Upload aria-hidden /> Импорт JSON
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => setAccountOpen(true)}
+              title={
+                account
+                  ? "Синхронизация дневника с GitHub"
+                  : "Войти в аккаунт для синхронизации между устройствами"
+              }
+            >
+              <User aria-hidden />
+              <span className="max-w-[10rem] truncate">
+                {account
+                  ? syncStatus === "syncing"
+                    ? "Синхронизация…"
+                    : account.login
+                  : "Войти в аккаунт"}
+              </span>
             </Button>
             <Button size="lg" onClick={() => openAdd()}>
               <Plus aria-hidden /> Новая запись
@@ -453,24 +663,13 @@ export function GamingDiaryApp() {
 
       {view === "diary" && (
         <StatsDashboard
+          entries={entries}
           stats={stats}
+          onSelectWord={filterByWord}
           onOpenEntry={(id) => {
             const entry = entries.find((e) => e.id === id);
             if (entry) setDialog({ mode: "detail", entry });
           }}
-        />
-      )}
-
-      {baseEntries.length > 0 && (
-        <EntryFilters
-          filters={filters}
-          onChange={setFilters}
-          availableTags={availableTags}
-          resultCount={visible.length}
-          totalCount={baseEntries.length}
-          pcProfile={pcProfile}
-          onPcProfileChange={changePcProfile}
-          hideStatus={view === "backlog"}
         />
       )}
 
@@ -519,28 +718,148 @@ export function GamingDiaryApp() {
         </div>
       )}
 
-      {baseEntries.length > 0 && visible.length === 0 && (
-        <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-          По выбранным фильтрам ничего не найдено.
-        </p>
+      {baseEntries.length > 0 && (
+        <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-start">
+          <aside className="hidden lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:overflow-y-auto lg:pr-1">
+            <EntryFilters
+              idPrefix="sidebar"
+              filters={filters}
+              onChange={setFilters}
+              availableTags={availableTags}
+              resultCount={visible.length}
+              totalCount={baseEntries.length}
+              pcProfile={pcProfile}
+              onPcProfileChange={changePcProfile}
+              hideStatus={view === "backlog"}
+            />
+          </aside>
+
+          <div ref={resultsRef} className="min-w-0 scroll-mt-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="lg:hidden"
+                  onClick={() => setFiltersOpen(true)}
+                >
+                  <SlidersHorizontal aria-hidden /> Фильтры
+                  {activeFilterCount > 0 && (
+                    <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs tabular-nums text-primary-foreground">
+                      {activeFilterCount}
+                    </span>
+                  )}
+                </Button>
+                {filters.query.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => setFilters({ ...filters, query: "" })}
+                    className="inline-flex items-center gap-1 rounded-full border bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground transition-colors hover:bg-accent"
+                  >
+                    Поиск: «{filters.query.trim()}»
+                    <X className="h-3 w-3" aria-hidden />
+                    <span className="sr-only">Очистить поиск</span>
+                  </button>
+                )}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Вид отображения записей"
+                className="inline-flex rounded-lg bg-muted p-1"
+              >
+                <button
+                  type="button"
+                  aria-pressed={layout === "list"}
+                  onClick={() => changeLayout("list")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                    layout === "list"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <List className="h-3.5 w-3.5" aria-hidden /> Список
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={layout === "tile"}
+                  onClick={() => changeLayout("tile")}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                    layout === "tile"
+                      ? "bg-background text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" aria-hidden /> Плитка
+                </button>
+              </div>
+            </div>
+
+            {visible.length === 0 ? (
+              <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+                По выбранным фильтрам ничего не найдено.
+              </p>
+            ) : (
+              <div
+                className={cn(
+                  "grid gap-3",
+                  layout === "tile" && "sm:grid-cols-2 xl:grid-cols-3"
+                )}
+              >
+                {visible.map((entry) => (
+                  <EntryCard
+                    key={entry.id}
+                    entry={entry}
+                    layout={layout}
+                    onOpen={() => setDialog({ mode: "detail", entry })}
+                    onEdit={() => openEdit(entry)}
+                    onDelete={() => setDialog({ mode: "delete", entry })}
+                    onToggleFavorite={() => toggleFavorite(entry.id)}
+                    onMoveToBacklog={() => moveToBacklog(entry)}
+                    onStartPlaying={
+                      view === "backlog"
+                        ? () => startPlaying(entry)
+                        : undefined
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
-      <div className="grid gap-3">
-        {visible.map((entry) => (
-          <EntryCard
-            key={entry.id}
-            entry={entry}
-            onOpen={() => setDialog({ mode: "detail", entry })}
-            onEdit={() => openEdit(entry)}
-            onDelete={() => setDialog({ mode: "delete", entry })}
-            onToggleFavorite={() => toggleFavorite(entry.id)}
-            onMoveToBacklog={() => moveToBacklog(entry)}
-            onStartPlaying={
-              view === "backlog" ? () => startPlaying(entry) : undefined
-            }
-          />
-        ))}
-      </div>
+      {baseEntries.length > 0 && (
+        <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+          <SheetContent
+            side="left"
+            className="w-[90vw] max-w-sm overflow-y-auto"
+          >
+            <SheetHeader>
+              <SheetTitle>Фильтры</SheetTitle>
+              <SheetDescription>
+                Поиск, сортировка и отбор записей дневника.
+              </SheetDescription>
+            </SheetHeader>
+            <div className="mt-4">
+              <EntryFilters
+                idPrefix="sheet"
+                filters={filters}
+                onChange={setFilters}
+                availableTags={availableTags}
+                resultCount={visible.length}
+                totalCount={baseEntries.length}
+                pcProfile={pcProfile}
+                onPcProfileChange={changePcProfile}
+                hideStatus={view === "backlog"}
+                className="border-0 p-0 shadow-none"
+              />
+            </div>
+          </SheetContent>
+        </Sheet>
+      )}
 
       <Dialog
         open={isFormOpen}
@@ -630,6 +949,17 @@ export function GamingDiaryApp() {
         open={surveyOpen}
         onOpenChange={setSurveyOpen}
         onAddToDiary={addToDiaryFromSurvey}
+        knownEntries={entries}
+      />
+
+      <AccountSyncDialog
+        open={accountOpen}
+        onOpenChange={setAccountOpen}
+        account={account}
+        entries={entries}
+        status={syncStatus}
+        onAuthResult={applyAccountResult}
+        onLogout={logoutAccount}
       />
 
       <Toaster position="bottom-right" />

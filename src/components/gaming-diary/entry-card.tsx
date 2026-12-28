@@ -82,6 +82,7 @@ export function EntryCard({
   onToggleFavorite,
   onMoveToBacklog,
   onStartPlaying,
+  layout = "list",
 }: {
   entry: GameEntry;
   onOpen: () => void;
@@ -90,7 +91,9 @@ export function EntryCard({
   onToggleFavorite: () => void;
   onMoveToBacklog?: () => void;
   onStartPlaying?: () => void;
+  layout?: "list" | "tile";
 }) {
+  const isTile = layout === "tile";
   const score = averageScore(entry);
   const statusLabel = STATUSES.find((s) => s.value === entry.status)?.label ?? "";
   const platformLabel =
@@ -100,14 +103,22 @@ export function EntryCard({
     : steamSearchUrl(entry.title);
 
   return (
-    <div className="group relative flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md">
+    <div
+      className={cn(
+        "group relative flex flex-col rounded-xl border bg-card p-4 shadow-sm transition-shadow hover:shadow-md",
+        isTile && "h-full"
+      )}
+    >
       {(entry.cover || entry.steamAppId) && (
         <GameCover
           src={entry.cover}
           appId={entry.steamAppId}
           title={entry.title}
           quality="hero"
-          className="-mx-4 -mt-4 mb-4 aspect-[16/7] w-full rounded-t-xl"
+          className={cn(
+            "-mx-4 -mt-4 mb-4 w-full rounded-t-xl",
+            isTile ? "aspect-[16/9]" : "aspect-[16/7]"
+          )}
         />
       )}
       <div className="flex items-start gap-4">
@@ -146,7 +157,7 @@ export function EntryCard({
                   {formatHours(entry.hours)}
                 </span>
               )}
-              {entry.languages.length > 0 && (
+              {!isTile && entry.languages.length > 0 && (
                 <span
                   className="inline-flex items-center gap-1"
                   title={entry.languages.join(", ")}
@@ -155,7 +166,7 @@ export function EntryCard({
                   {formatLanguages(entry.languages)}
                 </span>
               )}
-              {entry.videos.length > 0 && (
+              {!isTile && entry.videos.length > 0 && (
                 <span
                   className="inline-flex items-center gap-1"
                   title={`Видео: ${entry.videos.length}`}
@@ -204,7 +215,7 @@ export function EntryCard({
         </DropdownMenu>
       </div>
 
-      {(entry.review.trim().length > 0 || entry.description) && (
+      {!isTile && (entry.review.trim().length > 0 || entry.description) && (
         <button
           type="button"
           onClick={onOpen}
@@ -230,7 +241,7 @@ export function EntryCard({
         </button>
       )}
 
-      {entry.screenshots.length > 0 && (
+      {!isTile && entry.screenshots.length > 0 && (
         <button
           type="button"
           onClick={onOpen}
@@ -252,7 +263,7 @@ export function EntryCard({
         </button>
       )}
 
-      {(entry.pros.length > 0 || entry.cons.length > 0) && (
+      {!isTile && (entry.pros.length > 0 || entry.cons.length > 0) && (
         <div className="mt-3 flex flex-wrap gap-1.5">
           {entry.pros.slice(0, 2).map((p, i) => (
             <Badge
@@ -275,10 +286,10 @@ export function EntryCard({
         </div>
       )}
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3">
         {entry.tags.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
-            {entry.tags.map((tag) => (
+            {(isTile ? entry.tags.slice(0, 3) : entry.tags).map((tag) => (
               <span
                 key={tag}
                 className="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground"
@@ -286,6 +297,11 @@ export function EntryCard({
                 {tag}
               </span>
             ))}
+            {isTile && entry.tags.length > 3 && (
+              <span className="text-xs text-muted-foreground">
+                +{entry.tags.length - 3}
+              </span>
+            )}
           </div>
         ) : (
           <span />

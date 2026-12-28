@@ -435,6 +435,18 @@ export function deleteEntry(id: string): void {
   commit(currentEntries().filter((e) => e.id !== id));
 }
 
+/**
+ * Полностью заменяет список записей (используется при синхронизации аккаунта).
+ * Возвращает нормализованные записи, чтобы вызывающий код мог их сравнить.
+ */
+export function replaceAllEntries(entries: GameEntry[]): GameEntry[] {
+  const normalized = entries
+    .map((entry) => normalizeEntry(entry as unknown as Record<string, unknown>))
+    .filter((entry): entry is GameEntry => entry !== null);
+  commit(normalized);
+  return normalized;
+}
+
 export function toggleEntryFavorite(id: string): void {
   commit(
     currentEntries().map((e) =>

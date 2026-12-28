@@ -18,14 +18,17 @@ function normalizeTag(value: string): string {
 function existingKeys(entries: GameEntry[]): {
   appIds: Set<number>;
   titles: Set<string>;
+  entryIds: Set<string>;
 } {
   const appIds = new Set<number>();
   const titles = new Set<string>();
+  const entryIds = new Set<string>();
   for (const entry of entries) {
     if (entry.steamAppId) appIds.add(entry.steamAppId);
     titles.add(normalizeTag(entry.title));
+    entryIds.add(entry.id);
   }
-  return { appIds, titles };
+  return { appIds, titles, entryIds };
 }
 
 /**
@@ -57,7 +60,7 @@ export function buildRecommendations(
   }
 
   const hasPositiveTaste = [...weights.values()].some((w) => w > 0);
-  const { appIds, titles } = existingKeys(entries);
+  const { appIds, titles, entryIds } = existingKeys(entries);
 
   const ranked = catalog
     .map((game, index) => {
@@ -87,7 +90,8 @@ export function buildRecommendations(
     .filter(
       ({ game }) =>
         (game.steamAppId === null || !appIds.has(game.steamAppId)) &&
-        !titles.has(normalizeTag(game.title))
+        !titles.has(normalizeTag(game.title)) &&
+        !(game.switchId && entryIds.has(`switch-${game.switchId}`))
     )
     .sort((a, b) => b.score - a.score || a.index - b.index);
 

@@ -35,6 +35,7 @@ import { toast } from "sonner";
 
 import { loadCatalog, staticCatalog } from "@/lib/game-catalog";
 import {
+  excludeKnownSelectionGames,
   selectionFromCatalog,
   selectionFromSwitch,
   type SelectionGame,
@@ -69,6 +70,8 @@ interface ExportSurveyDialogProps {
   onOpenChange: (open: boolean) => void;
   /** «Добавить в дневник» — вливает собранные записи (merge) */
   onAddToDiary: (entries: GameEntry[]) => void;
+  /** Записи дневника: игры из них не предлагаются в подборе. */
+  knownEntries: GameEntry[];
 }
 
 type Phase = "intro" | "card" | "done";
@@ -125,6 +128,7 @@ export function ExportSurveyDialog({
   open,
   onOpenChange,
   onAddToDiary,
+  knownEntries,
 }: ExportSurveyDialogProps) {
   const [phase, setPhase] = useState<Phase>("intro");
   // Компонент монтируется заново при каждом открытии (key у родителя),
@@ -175,6 +179,9 @@ export function ExportSurveyDialog({
           );
         }
       }
+      // Игры, которые уже есть в дневнике/бэклоге, в подборе не показываем:
+      // остаются только новые, ещё не виденные игры.
+      games = excludeKnownSelectionGames(games, knownEntries);
       setLoadingCatalog(false);
       setCatalog(games);
       const base = restored ?? emptySurveyState(platform, source);
@@ -190,7 +197,7 @@ export function ExportSurveyDialog({
       setComment("");
       setPhase("card");
     },
-    []
+    [knownEntries]
   );
 
   const answer = useCallback(
@@ -308,8 +315,9 @@ export function ExportSurveyDialog({
               </DialogTitle>
               <DialogDescription>
                 Показываем популярные игры по одной — вы быстро реагируете, а мы
-                формируем ваш вкус и собираем JSON со списком игр. Можно прерваться
-                в любой момент: прогресс сохраняется.
+                формируем ваш вкус и собираем JSON со списком игр. Игры, которые
+                уже есть в дневнике или бэклоге, в подбор не попадают. Можно
+                прерваться в любой момент: прогресс сохраняется.
               </DialogDescription>
             </DialogHeader>
 
