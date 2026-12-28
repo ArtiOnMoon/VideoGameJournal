@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Gamepad2, Plus, Upload } from "lucide-react";
+import { Gamepad2, Plus, Sparkles, Upload } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -39,6 +39,7 @@ import {
   type EntryFormValues,
 } from "./entry-form";
 import { StatsDashboard } from "./stats-dashboard";
+import { ExportSurveyDialog } from "./export-survey-dialog";
 import { ImportDialog } from "./import-dialog";
 import {
   addEntry,
@@ -73,6 +74,7 @@ export function GamingDiaryApp() {
   const [dialog, setDialog] = useState<DialogState>({ mode: "closed" });
   const [formValues, setFormValues] = useState<EntryFormValues | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [surveyOpen, setSurveyOpen] = useState(false);
 
   useEffect(() => {
     ensureTestEntry();
@@ -144,6 +146,19 @@ export function GamingDiaryApp() {
     setImportOpen(false);
   };
 
+  const addToDiaryFromSurvey = (imported: GameEntry[]) => {
+    const { added, skipped } = importEntries(imported, "merge");
+    if (added > 0) {
+      toast.success(
+        `Добавлено записей: ${added}` +
+          (skipped > 0 ? `, пропущено дубликатов: ${skipped}` : "")
+      );
+    } else {
+      toast.info("Эти игры уже есть в дневнике");
+    }
+    setSurveyOpen(false);
+  };
+
   const isFormOpen = dialog.mode === "add" || dialog.mode === "edit";
 
   return (
@@ -161,6 +176,9 @@ export function GamingDiaryApp() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="lg" onClick={() => setSurveyOpen(true)}>
+            <Sparkles aria-hidden /> Подбор игр
+          </Button>
           <Button variant="outline" size="lg" onClick={() => setImportOpen(true)}>
             <Upload aria-hidden /> Импорт JSON
           </Button>
@@ -201,6 +219,9 @@ export function GamingDiaryApp() {
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
             <Button onClick={openAdd}>
               <Plus aria-hidden /> Добавить игру
+            </Button>
+            <Button variant="outline" onClick={() => setSurveyOpen(true)}>
+              <Sparkles aria-hidden /> Подобрать игры
             </Button>
             <Button variant="outline" onClick={() => setImportOpen(true)}>
               <Upload aria-hidden /> Импортировать из JSON
@@ -302,6 +323,12 @@ export function GamingDiaryApp() {
         open={importOpen}
         onOpenChange={setImportOpen}
         onApply={applyImport}
+      />
+
+      <ExportSurveyDialog
+        open={surveyOpen}
+        onOpenChange={setSurveyOpen}
+        onAddToDiary={addToDiaryFromSurvey}
       />
 
       <Toaster position="bottom-right" />

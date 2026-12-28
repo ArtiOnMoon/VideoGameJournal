@@ -1,0 +1,6878 @@
+diff --git a/.github/workflows/deploy.yml b/.github/workflows/deploy.yml
+index 5d0b4d5..ec17a4a 100644
+--- a/.github/workflows/deploy.yml
++++ b/.github/workflows/deploy.yml
+@@ -31,6 +31,10 @@ jobs:
+       - name: Install dependencies
+         run: bun install --frozen-lockfile
+ 
++      # Серверные API-роуты несовместимы с output:export — удаляем перед сборкой
++      - name: Remove server-only API routes
++        run: rm -rf src/app/api
++
+       - name: Build static export
+         run: bun run build
+         env:
+diff --git a/src/app/api/games/popular/route.ts b/src/app/api/games/popular/route.ts
+new file mode 100644
+index 0000000..2ee9c8f
+--- /dev/null
++++ b/src/app/api/games/popular/route.ts
+@@ -0,0 +1,130 @@
++import { NextResponse } from "next/server";
++
++/**
++ * Динамический каталог популярных игр: реальный топ продавцов и новинки Steam
++ * (search endpoint с filter=topsellers / popularnew). Работает только в
++ * серверном режиме (bun run dev / self-host); при static export для GitHub
++ * Pages папка src/app/api удаляется на этапе сборки, а клиент откатывается
++ * на встроенный статический каталог.
++ */
++
++interface CatalogItem {
++  appid: number;
++  name: string;
++  genres: string[];
++}
++
++const PAGES_TOPSELLERS = 8; // 8 × 50 = до 400 позиций
++const PAGES_POPULARNEW = 2;
++const PAGE_SIZE = 50;
++const REQUEST_TIMEOUT_MS = 10000;
++const CACHE_TTL_MS = 60 * 60 * 1000;
++const CONCURRENCY = 5;
++
++const cache: { expires: number; value: CatalogItem[] } = { expires: 0, value: [] };
++
++function sleep(ms: number): Promise<void> {
++  return new Promise((resolve) => setTimeout(resolve, ms));
++}
++
++function stripTags(html: string): string {
++  return html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
++}
++
++function parsePage(html: string): CatalogItem[] {
++  // data-ds-appid может быть "123" или "123,456" (пакеты) — берём первый id
++  const ids = [...html.matchAll(/data-ds-appid="(\d+)(?:,\d+)*"/g)].map(
++    (m) => Number(m[1])
++  );
++  const names = [...html.matchAll(/<span class="title">([^<]+)<\/span>/g)].map(
++    (m) => stripTags(m[1])
++  );
++  const items: CatalogItem[] = [];
++  for (let i = 0; i < Math.min(ids.length, names.length); i++) {
++    const appid = ids[i];
++    const name = names[i];
++    if (!Number.isInteger(appid) || appid <= 0 || !name) continue;
++    items.push({ appid, name, genres: [] });
++  }
++  return items;
++}
++
++async function fetchSearchPage(filter: string, start: number): Promise<CatalogItem[]> {
++  const url =
++    `https://store.steampowered.com/search/results/?query&start=${start}` +
++    `&count=${PAGE_SIZE}&dynamic_data=&sort_by=_ASC&supportedlang=russian` +
++    `&snr=1_7_7_7000_7_7__&filter=${filter}&infinite=1&l=russian`;
++  for (let attempt = 0; attempt < 2; attempt++) {
++    const controller = new AbortController();
++    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
++    try {
++      const response = await fetch(url, {
++        signal: controller.signal,
++        cache: "no-store",
++        headers: { Accept: "text/html" },
++      });
++      if (!response.ok) throw new Error(`HTTP ${response.status}`);
++      const payload = (await response.json()) as { results_html?: string };
++      return parsePage(typeof payload.results_html === "string" ? payload.results_html : "");
++    } catch {
++      if (attempt === 1) return [];
++      await sleep(600);
++    } finally {
++      clearTimeout(timer);
++    }
++  }
++  return [];
++}
++
++async function buildCatalog(): Promise<CatalogItem[]> {
++  const byAppId = new Map<number, CatalogItem>();
++  const tasks: { filter: string; start: number }[] = [];
++  for (let page = 0; page < PAGES_TOPSELLERS; page++) {
++    tasks.push({ filter: "topsellers", start: page * PAGE_SIZE });
++  }
++  for (let page = 0; page < PAGES_POPULARNEW; page++) {
++    tasks.push({ filter: "popularnew", start: page * PAGE_SIZE });
++  }
++
++  let cursor = 0;
++  const workers = Array.from({ length: CONCURRENCY }, async () => {
++    while (cursor < tasks.length) {
++      const task = tasks[cursor++];
++      await sleep(80);
++      const items = await fetchSearchPage(task.filter, task.start);
++      for (const item of items) {
++        if (!byAppId.has(item.appid)) {
++          byAppId.set(item.appid, item);
++        }
++      }
++    }
++  });
++
++  await Promise.all(workers);
++  return [...byAppId.values()];
++}
++
++export async function GET() {
++  if (cache.value.length > 0 && cache.expires > Date.now()) {
++    return NextResponse.json(
++      { source: "steam-topsellers", count: cache.value.length, results: cache.value },
++      { headers: { "Cache-Control": "public, max-age=600" } }
++    );
++  }
++
++  const results = await buildCatalog();
++  if (results.length === 0) {
++    return NextResponse.json(
++      { error: "Steam недоступен" },
++      { status: 502, headers: { "Cache-Control": "no-store" } }
++    );
++  }
++
++  cache.value = results;
++  cache.expires = Date.now() + CACHE_TTL_MS;
++
++  return NextResponse.json(
++    { source: "steam-topsellers", count: results.length, results },
++    { headers: { "Cache-Control": "public, max-age=600" } }
++  );
++}
+diff --git a/src/components/gaming-diary/export-survey-dialog.tsx b/src/components/gaming-diary/export-survey-dialog.tsx
+new file mode 100644
+index 0000000..d21e60d
+--- /dev/null
++++ b/src/components/gaming-diary/export-survey-dialog.tsx
+@@ -0,0 +1,601 @@
++"use client";
++
++import { useCallback, useEffect, useMemo, useState } from "react";
++import Image from "next/image";
++import {
++  ArrowRight,
++  Check,
++  Copy,
++  Download,
++  Heart,
++  ListPlus,
++  RotateCcw,
++  SkipForward,
++  Sparkles,
++  ThumbsDown,
++  ThumbsUp,
++  Meh,
++} from "lucide-react";
++
++import { Button } from "@/components/ui/button";
++import {
++  Dialog,
++  DialogContent,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogTitle,
++} from "@/components/ui/dialog";
++import { Label } from "@/components/ui/label";
++import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
++import { Textarea } from "@/components/ui/textarea";
++import { Progress } from "@/components/ui/progress";
++import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
++import { toast } from "sonner";
++
++import {
++  loadCatalog,
++  staticCatalog,
++  type CatalogGame,
++  type CatalogSource,
++} from "@/lib/game-catalog";
++import {
++  REACTIONS,
++  buildSurveyEntries,
++  computeTasteProfile,
++  emptySurveyState,
++  loadSurveyState,
++  pickNextGame,
++  reactionPreset,
++  resetSurveyState,
++  saveSurveyState,
++  type SurveyReaction,
++  type SurveyState,
++} from "@/lib/gaming-survey";
++import { PLATFORMS, formatHours } from "@/lib/gaming-diary";
++import { exportFileName, downloadJsonFile } from "@/lib/gaming-diary-export";
++import type { GameEntry, PlayStatus } from "@/lib/gaming-diary-types";
++
++import { cn } from "@/lib/utils";
++
++interface ExportSurveyDialogProps {
++  open: boolean;
++  onOpenChange: (open: boolean) => void;
++  /** «Добавить в дневник» — вливает собранные записи (merge) */
++  onAddToDiary: (entries: GameEntry[]) => void;
++}
++
++type Phase = "intro" | "card" | "done";
++
++const HOURS_OPTIONS: { label: string; value: number }[] = [
++  { label: "не помню", value: 0 },
++  { label: "< 5 ч", value: 3 },
++  { label: "5–20 ч", value: 12 },
++  { label: "20–50 ч", value: 35 },
++  { label: "50–100 ч", value: 75 },
++  { label: "100+ ч", value: 130 },
++];
++
++const STATUS_OPTIONS: { value: PlayStatus; label: string }[] = [
++  { value: "completed", label: "Пройдена" },
++  { value: "playing", label: "Играю" },
++  { value: "dropped", label: "Брошена" },
++  { value: "planned", label: "В планах" },
++];
++
++const REACTION_ICONS: Record<SurveyReaction, typeof Heart> = {
++  favorite: Heart,
++  liked: ThumbsUp,
++  meh: Meh,
++  dropped: ThumbsDown,
++};
++
++function Chip({
++  active,
++  onClick,
++  children,
++}: {
++  active: boolean;
++  onClick: () => void;
++  children: React.ReactNode;
++}) {
++  return (
++    <button
++      type="button"
++      onClick={onClick}
++      className={cn(
++        "rounded-full border px-3 py-1.5 text-sm transition-colors",
++        active
++          ? "border-primary bg-primary text-primary-foreground"
++          : "bg-background hover:bg-accent hover:text-accent-foreground"
++      )}
++    >
++      {children}
++    </button>
++  );
++}
++
++export function ExportSurveyDialog({
++  open,
++  onOpenChange,
++  onAddToDiary,
++}: ExportSurveyDialogProps) {
++  const [phase, setPhase] = useState<Phase>("intro");
++  const [state, setState] = useState<SurveyState>(emptySurveyState());
++  const [hasSaved, setHasSaved] = useState(false);
++  const [catalog, setCatalog] = useState<CatalogGame[]>(staticCatalog());
++  const [loadingCatalog, setLoadingCatalog] = useState(false);
++  const [current, setCurrent] = useState<CatalogGame | null>(null);
++  const [reaction, setReaction] = useState<SurveyReaction | null>(null);
++  const [score, setScore] = useState(8);
++  const [status, setStatus] = useState<PlayStatus>("completed");
++  const [hours, setHours] = useState(0);
++  const [jsonPreview, setJsonPreview] = useState("");
++
++  const handleOpenChange = (next: boolean) => {
++    if (!next) {
++      setPhase("intro");
++      setCurrent(null);
++      setReaction(null);
++    }
++    onOpenChange(next);
++  };
++
++  // при открытии диалога — подхватить сохранённый опрос
++  useEffect(() => {
++    if (!open) return;
++    const saved = loadSurveyState();
++    if (saved) {
++      setState(saved);
++      setHasSaved(true);
++    } else {
++      setState(emptySurveyState());
++      setHasSaved(false);
++    }
++  }, [open]);
++
++  const startSurvey = useCallback(
++    async (source: CatalogSource, restored: SurveyState | null) => {
++      setLoadingCatalog(true);
++      const loaded = await loadCatalog(source);
++      setLoadingCatalog(false);
++      setCatalog(loaded.games);
++      if (loaded.degraded) {
++        toast.warning(
++          "Динамический каталог недоступен (нужен серверный режим) — использую встроенный"
++        );
++      }
++      const base = restored ?? emptySurveyState();
++      const nextState: SurveyState = { ...base, source: loaded.source };
++      setState(nextState);
++      const nextGame = pickNextGame(loaded.games, nextState);
++      if (!nextGame) {
++        setPhase("done");
++        return;
++      }
++      setCurrent(nextGame);
++      setReaction(null);
++      setPhase("card");
++    },
++    []
++  );
++
++  const answer = useCallback(
++    (game: CatalogGame, reactionValue: SurveyReaction) => {
++      const next: SurveyState = {
++        ...state,
++        answers: [
++          {
++            appid: game.appid,
++            title: game.title,
++            cover: game.cover,
++            genres: game.genres,
++            reaction: reactionValue,
++            status,
++            hours,
++            score,
++            answeredAt: new Date().toISOString(),
++          },
++          ...state.answers,
++        ],
++      };
++      setState(next);
++      saveSurveyState(next);
++      const nextGame = pickNextGame(catalog, next);
++      setReaction(null);
++      if (!nextGame) {
++        setPhase("done");
++        return;
++      }
++      setCurrent(nextGame);
++    },
++    [catalog, state, status, score, hours]
++  );
++
++  const skip = useCallback(
++    (game: CatalogGame) => {
++      const next: SurveyState = {
++        ...state,
++        skipped: [game.appid, ...state.skipped],
++      };
++      setState(next);
++      saveSurveyState(next);
++      const nextGame = pickNextGame(catalog, next);
++      setReaction(null);
++      if (!nextGame) {
++        setPhase("done");
++        return;
++      }
++      setCurrent(nextGame);
++    },
++    [catalog, state]
++  );
++
++  const finish = useCallback(() => {
++    const surveyEntries = buildSurveyEntries(state);
++    setJsonPreview(
++      surveyEntries.length > 0 ? JSON.stringify(surveyEntries, null, 2) : ""
++    );
++    setPhase("done");
++  }, [state]);
++
++  const taste = useMemo(() => computeTasteProfile(state), [state]);
++  const entries = useMemo(() => buildSurveyEntries(state), [state]);
++  const canContinue = useMemo(() => pickNextGame(catalog, state) !== null, [catalog, state]);
++
++  const handleDownload = () => {
++    if (entries.length === 0) return;
++    downloadJsonFile(exportFileName(), JSON.stringify(entries, null, 2));
++    toast.success(`Файл ${exportFileName()} скачан`);
++  };
++
++  const handleCopy = async () => {
++    if (entries.length === 0) return;
++    try {
++      await navigator.clipboard.writeText(JSON.stringify(entries, null, 2));
++      toast.success("JSON скопирован в буфер обмена");
++    } catch {
++      toast.error("Не удалось скопировать — буфер обмена недоступен");
++    }
++  };
++
++  const handleAddToDiary = () => {
++    if (entries.length === 0) return;
++    onAddToDiary(entries);
++  };
++
++  const restart = () => {
++    resetSurveyState();
++    setState(emptySurveyState(state.platform, state.source));
++    setPhase("intro");
++    setCurrent(null);
++    setReaction(null);
++    setHasSaved(false);
++  };
++
++  const totalCatalog = catalog.length;
++  const progressPercent =
++    totalCatalog > 0
++      ? Math.round(((state.answers.length + state.skipped.length) / totalCatalog) * 100)
++      : 0;
++
++  return (
++    <Dialog open={open} onOpenChange={handleOpenChange}>
++      <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto">
++        {phase === "intro" && (
++          <>
++            <DialogHeader>
++              <DialogTitle className="flex items-center gap-2">
++                <Sparkles aria-hidden /> Быстрый подбор игр
++              </DialogTitle>
++              <DialogDescription>
++                Показываем популярные игры по одной — вы быстро реагируете, а мы
++                формируем ваш вкус и собираем JSON со списком игр. Можно прерваться
++                в любой момент: прогресс сохраняется.
++              </DialogDescription>
++            </DialogHeader>
++
++            <div className="space-y-5">
++              <div className="space-y-2">
++                <Label>Основная платформа</Label>
++                <div className="flex flex-wrap gap-2">
++                  {PLATFORMS.map((p) => (
++                    <Chip
++                      key={p.value}
++                      active={state.platform === p.value}
++                      onClick={() => setState((s) => ({ ...s, platform: p.value }))}
++                    >
++                      {p.label}
++                    </Chip>
++                  ))}
++                </div>
++              </div>
++
++              <div className="space-y-2">
++                <Label>Каталог</Label>
++                <RadioGroup
++                  value={state.source}
++                  onValueChange={(value) =>
++                    setState((s) => ({ ...s, source: value as CatalogSource }))
++                  }
++                  className="gap-3"
++                >
++                  <div className="flex items-start gap-2">
++                    <RadioGroupItem value="static" id="catalog-static" className="mt-1" />
++                    <div>
++                      <Label htmlFor="catalog-static">
++                        Статический — встроен в приложение ({staticCatalog().length} игр)
++                      </Label>
++                      <p className="text-xs text-muted-foreground">
++                        Курируемый список популярных игр, работает всегда и офлайн.
++                      </p>
++                    </div>
++                  </div>
++                  <div className="flex items-start gap-2">
++                    <RadioGroupItem value="dynamic" id="catalog-dynamic" className="mt-1" />
++                    <div>
++                      <Label htmlFor="catalog-dynamic">
++                        Динамический — из Steam в реальном времени
++                      </Label>
++                      <p className="text-xs text-muted-foreground">
++                        Свежий список из магазина Steam. Доступен в серверном режиме;
++                        на GitHub Pages будет откат на статический каталог.
++                      </p>
++                    </div>
++                  </div>
++                </RadioGroup>
++              </div>
++            </div>
++
++            <DialogFooter className="flex-col gap-2 sm:flex-row">
++              {hasSaved && (
++                <Button
++                  variant="outline"
++                  onClick={() => startSurvey(state.source, state)}
++                  disabled={loadingCatalog}
++                >
++                  Продолжить ({state.answers.length} ответов)
++                </Button>
++              )}
++              <Button
++                onClick={() => startSurvey(state.source, null)}
++                disabled={loadingCatalog}
++              >
++                {loadingCatalog ? "Загружаю каталог…" : "Начать опрос"}
++              </Button>
++            </DialogFooter>
++          </>
++        )}
++
++        {phase === "card" && current && (
++          <>
++            <DialogHeader>
++              <DialogTitle>Как вам игра?</DialogTitle>
++              <DialogDescription className="flex flex-wrap items-center gap-x-4 gap-y-1">
++                <span>
++                  Ответлено: {state.answers.length} · Пропущено: {state.skipped.length}
++                </span>
++                <span>
++                  Каталог:{" "}
++                  {state.source === "dynamic"
++                    ? "динамический (Steam)"
++                    : `статический (${totalCatalog})`}
++                </span>
++                <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={finish}>
++                  Завершить и получить JSON
++                </Button>
++              </DialogDescription>
++            </DialogHeader>
++
++            <Progress value={progressPercent} className="h-1.5" />
++
++            <div className="flex flex-col gap-4 sm:flex-row">
++              {current.cover && (
++                <Image
++                  src={current.cover}
++                  alt=""
++                  width={184}
++                  height={86}
++                  className="h-[86px] w-[184px] shrink-0 rounded-md border object-cover"
++                />
++              )}
++              <div className="min-w-0 space-y-1">
++                <h3 className="text-lg font-semibold leading-tight">{current.title}</h3>
++                {current.genres.length > 0 && (
++                  <p className="flex flex-wrap gap-1">
++                    {current.genres.map((genre) => (
++                      <span
++                        key={genre}
++                        className="rounded-full border bg-secondary px-2 py-0.5 text-xs font-medium"
++                      >
++                        {genre}
++                      </span>
++                    ))}
++                  </p>
++                )}
++              </div>
++            </div>
++
++            <div className="flex flex-wrap gap-2">
++              {REACTIONS.map((r) => {
++                const Icon = REACTION_ICONS[r.value];
++                return (
++                  <Chip
++                    key={r.value}
++                    active={reaction === r.value}
++                    onClick={() => {
++                      const preset = reactionPreset(r.value);
++                      setReaction(r.value);
++                      setScore(preset.score);
++                      setStatus(preset.status);
++                    }}
++                  >
++                    <Icon className="mr-1.5 inline h-4 w-4" aria-hidden />
++                    {r.label}
++                  </Chip>
++                );
++              })}
++              <button
++                type="button"
++                onClick={() => skip(current)}
++                className="ml-auto inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
++              >
++                <SkipForward className="h-4 w-4" aria-hidden /> Не играл
++              </button>
++            </div>
++
++            {reaction && (
++              <div className="space-y-4 rounded-xl border p-4">
++                <div className="space-y-2">
++                  <Label>Статус</Label>
++                  <div className="flex flex-wrap gap-2">
++                    {STATUS_OPTIONS.map((s) => (
++                      <Chip
++                        key={s.value}
++                        active={status === s.value}
++                        onClick={() => setStatus(s.value)}
++                      >
++                        {s.label}
++                      </Chip>
++                    ))}
++                  </div>
++                </div>
++                <div className="space-y-2">
++                  <Label>Часов в игре</Label>
++                  <div className="flex flex-wrap gap-2">
++                    {HOURS_OPTIONS.map((h) => (
++                      <Chip
++                        key={h.value}
++                        active={hours === h.value}
++                        onClick={() => setHours(h.value)}
++                      >
++                        {h.label}
++                      </Chip>
++                    ))}
++                  </div>
++                </div>
++                <div className="space-y-2">
++                  <Label>Оценка — {score}/10</Label>
++                  <div className="flex flex-wrap gap-2">
++                    {[3, 4, 5, 6, 7, 8, 9, 10].map((value) => (
++                      <Chip
++                        key={value}
++                        active={score === value}
++                        onClick={() => setScore(value)}
++                      >
++                        {value}
++                      </Chip>
++                    ))}
++                  </div>
++                </div>
++                <Button className="w-full" onClick={() => answer(current, reaction)}>
++                  <Check aria-hidden /> В список
++                  {hours > 0 && ` · ${formatHours(hours)}`}
++                </Button>
++              </div>
++            )}
++
++            <DialogFooter>
++              <Button variant="ghost" size="sm" onClick={finish}>
++                Прерваться и собрать JSON
++              </Button>
++            </DialogFooter>
++          </>
++        )}
++
++        {phase === "done" && (
++          <>
++            <DialogHeader>
++              <DialogTitle>Готово — вкус сформирован</DialogTitle>
++              <DialogDescription>
++                Собрано записей: {entries.length}. Этот JSON совместим с модулем
++                импорта игрового дневника.
++              </DialogDescription>
++            </DialogHeader>
++
++            {entries.length === 0 ? (
++              <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
++                Пока ни одной игры. Пройдите опрос — и список появится.
++              </p>
++            ) : (
++              <div className="space-y-4">
++                {taste.topGenres.length > 0 && (
++                  <Alert>
++                    <Sparkles aria-hidden />
++                    <AlertTitle>
++                      Похоже, вам нравится:{" "}
++                      {taste.topGenres.map((g) => g.genre).join(", ")}
++                    </AlertTitle>
++                    <AlertDescription>
++                      Средняя оценка: {taste.avgScore}/10 · Любимых:{" "}
++                      {taste.favoriteCount} · Брошено: {taste.droppedCount} ·
++                      Пролистано: {taste.skippedCount}
++                    </AlertDescription>
++                  </Alert>
++                )}
++
++                <ul className="max-h-40 space-y-1 overflow-y-auto rounded-xl border p-3 text-sm">
++                  {[...state.answers].reverse().map((a) => (
++                    <li
++                      key={a.appid}
++                      className="flex items-baseline justify-between gap-2"
++                    >
++                      <span className="min-w-0 flex-1 truncate">{a.title}</span>
++                      <span className="shrink-0 text-muted-foreground">
++                        {a.score}/10 · {formatHours(a.hours)}
++                      </span>
++                    </li>
++                  ))}
++                </ul>
++
++                <div className="space-y-2">
++                  <Label htmlFor="survey-json">JSON</Label>
++                  <Textarea
++                    id="survey-json"
++                    readOnly
++                    value={jsonPreview}
++                    rows={6}
++                    className="max-h-48 overflow-y-auto font-mono text-xs"
++                  />
++                </div>
++              </div>
++            )}
++
++            <DialogFooter className="flex-col gap-2 sm:flex-row">
++              <Button variant="outline" onClick={restart}>
++                <RotateCcw aria-hidden /> Сначала
++              </Button>
++              {entries.length > 0 && (
++                <>
++                  <Button variant="outline" onClick={handleCopy}>
++                    <Copy aria-hidden /> Скопировать
++                  </Button>
++                  <Button variant="outline" onClick={handleDownload}>
++                    <Download aria-hidden /> Скачать .json
++                  </Button>
++                  <Button onClick={handleAddToDiary}>
++                    <ListPlus aria-hidden /> Добавить в дневник
++                  </Button>
++                </>
++              )}
++              {canContinue && (
++                <Button
++                  variant="secondary"
++                  onClick={() => {
++                    const nextGame = pickNextGame(catalog, state);
++                    if (!nextGame) return;
++                    setCurrent(nextGame);
++                    setReaction(null);
++                    setPhase("card");
++                  }}
++                >
++                  <ArrowRight aria-hidden /> Продолжить опрос
++                </Button>
++              )}
++            </DialogFooter>
++          </>
++        )}
++      </DialogContent>
++    </Dialog>
++  );
++}
+diff --git a/src/components/gaming-diary/gaming-diary-app.tsx b/src/components/gaming-diary/gaming-diary-app.tsx
+index c1c4d58..2874392 100644
+--- a/src/components/gaming-diary/gaming-diary-app.tsx
++++ b/src/components/gaming-diary/gaming-diary-app.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+-import { Gamepad2, Plus } from "lucide-react";
++import { Gamepad2, Plus, Sparkles, Upload } from "lucide-react";
+ 
+ import { Button } from "@/components/ui/button";
+ import {
+@@ -39,6 +39,8 @@ import {
+   type EntryFormValues,
+ } from "./entry-form";
+ import { StatsDashboard } from "./stats-dashboard";
++import { ExportSurveyDialog } from "./export-survey-dialog";
++import { ImportDialog } from "./import-dialog";
+ import {
+   addEntry,
+   computeStats,
+@@ -46,10 +48,12 @@ import {
+   ensureTestEntry,
+   getEntriesSnapshot,
+   getServerEntriesSnapshot,
++  importEntries,
+   newEntry,
+   subscribeEntries,
+   toggleEntryFavorite,
+   updateEntry,
++  type ImportMode,
+ } from "@/lib/gaming-diary";
+ import type { GameEntry } from "@/lib/gaming-diary-types";
+ 
+@@ -69,6 +73,8 @@ export function GamingDiaryApp() {
+   const [filters, setFilters] = useState<FilterState>(DEFAULT_FILTERS);
+   const [dialog, setDialog] = useState<DialogState>({ mode: "closed" });
+   const [formValues, setFormValues] = useState<EntryFormValues | null>(null);
++  const [importOpen, setImportOpen] = useState(false);
++  const [surveyOpen, setSurveyOpen] = useState(false);
+ 
+   useEffect(() => {
+     ensureTestEntry();
+@@ -127,6 +133,32 @@ export function GamingDiaryApp() {
+     toggleEntryFavorite(id);
+   };
+ 
++  const applyImport = (imported: GameEntry[], mode: ImportMode) => {
++    const { added, skipped } = importEntries(imported, mode);
++    if (added > 0) {
++      toast.success(
++        `Импортировано записей: ${added}` +
++          (skipped > 0 ? `, пропущено дубликатов: ${skipped}` : "")
++      );
++    } else {
++      toast.info("Новых записей нет — все уже есть в дневнике");
++    }
++    setImportOpen(false);
++  };
++
++  const addToDiaryFromSurvey = (imported: GameEntry[]) => {
++    const { added, skipped } = importEntries(imported, "merge");
++    if (added > 0) {
++      toast.success(
++        `Добавлено записей: ${added}` +
++          (skipped > 0 ? `, пропущено дубликатов: ${skipped}` : "")
++      );
++    } else {
++      toast.info("Эти игры уже есть в дневнике");
++    }
++    setSurveyOpen(false);
++  };
++
+   const isFormOpen = dialog.mode === "add" || dialog.mode === "edit";
+ 
+   return (
+@@ -143,9 +175,17 @@ export function GamingDiaryApp() {
+             </p>
+           </div>
+         </div>
+-        <Button size="lg" onClick={openAdd}>
+-          <Plus aria-hidden /> Новая запись
+-        </Button>
++        <div className="flex flex-wrap items-center gap-2">
++          <Button variant="outline" size="lg" onClick={() => setSurveyOpen(true)}>
++            <Sparkles aria-hidden /> Подбор игр
++          </Button>
++          <Button variant="outline" size="lg" onClick={() => setImportOpen(true)}>
++            <Upload aria-hidden /> Импорт JSON
++          </Button>
++          <Button size="lg" onClick={openAdd}>
++            <Plus aria-hidden /> Новая запись
++          </Button>
++        </div>
+       </header>
+ 
+       <StatsDashboard
+@@ -176,9 +216,17 @@ export function GamingDiaryApp() {
+             Добавьте первую запись: оцените игру по шести критериям, запишите
+             плюсы, минусы и впечатления от сессий.
+           </p>
+-          <Button className="mt-5" onClick={openAdd}>
+-            <Plus aria-hidden /> Добавить игру
+-          </Button>
++          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
++            <Button onClick={openAdd}>
++              <Plus aria-hidden /> Добавить игру
++            </Button>
++            <Button variant="outline" onClick={() => setSurveyOpen(true)}>
++              <Sparkles aria-hidden /> Подобрать игры
++            </Button>
++            <Button variant="outline" onClick={() => setImportOpen(true)}>
++              <Upload aria-hidden /> Импортировать из JSON
++            </Button>
++          </div>
+         </div>
+       )}
+ 
+@@ -271,6 +319,18 @@ export function GamingDiaryApp() {
+         </AlertDialogContent>
+       </AlertDialog>
+ 
++      <ImportDialog
++        open={importOpen}
++        onOpenChange={setImportOpen}
++        onApply={applyImport}
++      />
++
++      <ExportSurveyDialog
++        open={surveyOpen}
++        onOpenChange={setSurveyOpen}
++        onAddToDiary={addToDiaryFromSurvey}
++      />
++
+       <Toaster position="bottom-right" />
+     </div>
+   );
+diff --git a/src/components/gaming-diary/import-dialog.tsx b/src/components/gaming-diary/import-dialog.tsx
+new file mode 100644
+index 0000000..de638b5
+--- /dev/null
++++ b/src/components/gaming-diary/import-dialog.tsx
+@@ -0,0 +1,254 @@
++"use client";
++
++import { useCallback, useRef, useState } from "react";
++import { AlertTriangle, FileUp, ListPlus, RefreshCw, Upload } from "lucide-react";
++
++import { Button } from "@/components/ui/button";
++import {
++  Dialog,
++  DialogContent,
++  DialogDescription,
++  DialogFooter,
++  DialogHeader,
++  DialogTitle,
++} from "@/components/ui/dialog";
++import { Label } from "@/components/ui/label";
++import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
++import { Textarea } from "@/components/ui/textarea";
++import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
++
++import {
++  parseImportedGames,
++  platformLabel,
++  statusLabel,
++} from "@/lib/gaming-diary-import";
++import type { ImportMode } from "@/lib/gaming-diary";
++import type { GameEntry } from "@/lib/gaming-diary-types";
++
++interface ImportDialogProps {
++  open: boolean;
++  onOpenChange: (open: boolean) => void;
++  onApply: (entries: GameEntry[], mode: ImportMode) => void;
++}
++
++type ParseState =
++  | { kind: "idle" }
++  | { kind: "error"; message: string }
++  | { kind: "ready"; result: ReturnType<typeof parseImportedGames> };
++
++export function ImportDialog({ open, onOpenChange, onApply }: ImportDialogProps) {
++  const [text, setText] = useState("");
++  const [mode, setMode] = useState<ImportMode>("merge");
++  const [state, setState] = useState<ParseState>({ kind: "idle" });
++  const [fileName, setFileName] = useState<string | null>(null);
++  const fileInputRef = useRef<HTMLInputElement>(null);
++
++  const reset = useCallback(() => {
++    setText("");
++    setState({ kind: "idle" });
++    setFileName(null);
++    setMode("merge");
++  }, []);
++
++  const handleOpenChange = (next: boolean) => {
++    if (!next) reset();
++    onOpenChange(next);
++  };
++
++  const readFile = useCallback((file: File) => {
++    setFileName(file.name);
++    const reader = new FileReader();
++    reader.onload = () => {
++      const content = typeof reader.result === "string" ? reader.result : "";
++      setText(content);
++      try {
++        setState({ kind: "ready", result: parseImportedGames(content) });
++      } catch (err) {
++        setState({
++          kind: "error",
++          message: err instanceof Error ? err.message : String(err),
++        });
++      }
++    };
++    reader.onerror = () => {
++      setState({ kind: "error", message: "Не удалось прочитать файл." });
++    };
++    reader.readAsText(file, "utf-8");
++  }, []);
++
++  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
++    const file = event.target.files?.[0];
++    if (file) readFile(file);
++    event.target.value = "";
++  };
++
++  const handleParseText = () => {
++    try {
++      setState({ kind: "ready", result: parseImportedGames(text) });
++    } catch (err) {
++      setState({
++        kind: "error",
++        message: err instanceof Error ? err.message : String(err),
++      });
++    }
++  };
++
++  const result = state.kind === "ready" ? state.result : null;
++  const canApply = result !== null && result.entries.length > 0;
++
++  const handleApply = () => {
++    if (!canApply || !result) return;
++    onApply(result.entries, mode);
++    reset();
++  };
++
++  return (
++    <Dialog open={open} onOpenChange={handleOpenChange}>
++      <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
++        <DialogHeader>
++          <DialogTitle>Импорт игр из JSON</DialogTitle>
++          <DialogDescription>
++            Загрузите файл со списком игр или вставьте JSON вручную. Поддерживаются
++            массив записей и объекты с полем games / entries / items.
++          </DialogDescription>
++        </DialogHeader>
++
++        <div className="space-y-4">
++          <div
++            className="flex flex-col items-center gap-2 rounded-xl border border-dashed p-5 text-center"
++            onDragOver={(e) => e.preventDefault()}
++            onDrop={(e) => {
++              e.preventDefault();
++              const file = e.dataTransfer.files?.[0];
++              if (file) readFile(file);
++            }}
++          >
++            <FileUp className="h-6 w-6 text-muted-foreground" aria-hidden />
++            <p className="text-sm text-muted-foreground">
++              {fileName
++                ? `Файл: ${fileName}`
++                : "Перетащите .json-файл сюда или выберите на диске"}
++            </p>
++            <input
++              ref={fileInputRef}
++              type="file"
++              accept=".json,application/json"
++              className="hidden"
++              onChange={handleFileChange}
++            />
++            <Button
++              type="button"
++              variant="outline"
++              size="sm"
++              onClick={() => fileInputRef.current?.click()}
++            >
++              <Upload aria-hidden /> Выбрать файл
++            </Button>
++          </div>
++
++          <div className="space-y-2">
++            <Label htmlFor="import-json">…или вставьте JSON вручную</Label>
++            <Textarea
++              id="import-json"
++              value={text}
++              onChange={(e) => {
++                setText(e.target.value);
++                setState({ kind: "idle" });
++                setFileName(null);
++              }}
++              placeholder='[ { "title": "Hades", "status": "completed", "platform": "pc", ... } ]'
++              rows={6}
++              className="font-mono text-xs"
++            />
++            <Button
++              type="button"
++              variant="secondary"
++              size="sm"
++              onClick={handleParseText}
++              disabled={text.trim() === ""}
++            >
++              Проверить
++            </Button>
++          </div>
++
++          {state.kind === "error" && (
++            <Alert variant="destructive">
++              <AlertTriangle aria-hidden />
++              <AlertTitle>Ошибка импорта</AlertTitle>
++              <AlertDescription>{state.message}</AlertDescription>
++            </Alert>
++          )}
++
++          {result && (
++            <Alert>
++              <ListPlus aria-hidden />
++              <AlertTitle>
++                Найдено записей: {result.totalCount}. Готовы к импорту:{" "}
++                {result.entries.length}.
++                {result.invalidCount > 0 &&
++                  ` Пропущено некорректных: ${result.invalidCount}.`}
++              </AlertTitle>
++              <AlertDescription>
++                <ul className="mt-1 max-h-40 space-y-1 overflow-y-auto text-xs">
++                  {result.entries.slice(0, 12).map((entry) => (
++                    <li key={entry.id} className="flex items-baseline gap-2">
++                      <span className="font-medium">{entry.title}</span>
++                      <span className="text-muted-foreground">
++                        {platformLabel(entry.platform)} · {statusLabel(entry.status)} ·{" "}
++                        {entry.hours > 0 ? `${entry.hours} ч` : "—"}
++                      </span>
++                    </li>
++                  ))}
++                  {result.entries.length > 12 && (
++                    <li className="text-muted-foreground">
++                      …и ещё {result.entries.length - 12}
++                    </li>
++                  )}
++                </ul>
++              </AlertDescription>
++            </Alert>
++          )}
++
++          <RadioGroup
++            value={mode}
++            onValueChange={(value) => setMode(value as ImportMode)}
++            className="gap-3"
++          >
++            <div className="flex items-start gap-2">
++              <RadioGroupItem value="merge" id="import-mode-merge" className="mt-1" />
++              <div>
++                <Label htmlFor="import-mode-merge">Добавить к дневнику</Label>
++                <p className="text-xs text-muted-foreground">
++                  Новые записи добавятся, совпадающие по id — пропустятся.
++                </p>
++              </div>
++            </div>
++            <div className="flex items-start gap-2">
++              <RadioGroupItem value="replace" id="import-mode-replace" className="mt-1" />
++              <div>
++                <Label htmlFor="import-mode-replace">Заменить дневник</Label>
++                <p className="text-xs text-muted-foreground">
++                  Текущие записи будут удалены и заменены импортированными.
++                </p>
++              </div>
++            </div>
++          </RadioGroup>
++        </div>
++
++        <DialogFooter>
++          <Button type="button" variant="outline" onClick={() => handleOpenChange(false)}>
++            Отмена
++          </Button>
++          <Button type="button" onClick={handleApply} disabled={!canApply}>
++            {mode === "replace" ? (
++              <RefreshCw aria-hidden />
++            ) : (
++              <ListPlus aria-hidden />
++            )}
++            Импортировать
++          </Button>
++        </DialogFooter>
++      </DialogContent>
++    </Dialog>
++  );
++}
+diff --git a/src/data/game-catalog.json b/src/data/game-catalog.json
+new file mode 100644
+index 0000000..e15394e
+--- /dev/null
++++ b/src/data/game-catalog.json
+@@ -0,0 +1,5045 @@
++[
++ {
++  "appid": 3240220,
++  "title": "Grand Theft Auto V Enhanced",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3240220/header.jpg",
++  "genres": [
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1174180,
++  "title": "Red Dead Redemption 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1174180/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 292030,
++  "title": "Ведьмак 3: Дикая Охота — Обновлённое издание",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/292030/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1091500,
++  "title": "Cyberpunk 2077",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1091500/header.jpg",
++  "genres": [
++   "RPG",
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1245620,
++  "title": "ELDEN RING",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1245620/header.jpg",
++  "genres": [
++   "RPG",
++   "Соулслайк",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1086940,
++  "title": "Baldur's Gate 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1086940/header.jpg",
++  "genres": [
++   "RPG",
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 489830,
++  "title": "The Elder Scrolls V: Skyrim Special Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/489830/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 730,
++  "title": "Counter-Strike 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 570,
++  "title": "Dota 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/570/header.jpg",
++  "genres": [
++   "Онлайн",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 220,
++  "title": "Half-Life 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/220/header.jpg",
++  "genres": [
++   "Шутер",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 620,
++  "title": "Portal 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/620/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 374320,
++  "title": "DARK SOULS™ III",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/374320/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 814380,
++  "title": "Sekiro™: Shadows Die Twice - GOTY Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/814380/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1145350,
++  "title": "Hades II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1145350/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 367520,
++  "title": "Hollow Knight",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/367520/header.jpg",
++  "genres": [
++   "Метроидвания",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1030300,
++  "title": "Hollow Knight: Silksong",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1030300/header.jpg",
++  "genres": [
++   "Метроидвания",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 413150,
++  "title": "Stardew Valley",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/413150/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 105600,
++  "title": "Terraria",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/105600/header.jpg",
++  "genres": [
++   "Выживание",
++   "Песочница"
++  ]
++ },
++ {
++  "appid": 427520,
++  "title": "Factorio",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/427520/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 252490,
++  "title": "Rust",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg",
++  "genres": [
++   "Выживание",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 346110,
++  "title": "ARK: Survival Evolved",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/346110/header.jpg",
++  "genres": [
++   "Выживание",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 892970,
++  "title": "Valheim",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/892970/header.jpg",
++  "genres": [
++   "Выживание",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1966720,
++  "title": "Lethal Company",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1966720/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1623730,
++  "title": "Palworld",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1623730/header.jpg",
++  "genres": [
++   "Выживание",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 377160,
++  "title": "Fallout 4",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/377160/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 22380,
++  "title": "Fallout: New Vegas",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/22380/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 22300,
++  "title": "Fallout 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/22300/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 289070,
++  "title": "Sid Meier’s Civilization® VI",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/289070/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1142710,
++  "title": "Total War: WARHAMMER III",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1142710/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 281990,
++  "title": "Stellaris",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/281990/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 394360,
++  "title": "Hearts of Iron IV",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/394360/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 236850,
++  "title": "Europa Universalis IV",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/236850/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1158310,
++  "title": "Crusader Kings III",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1158310/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 255710,
++  "title": "Cities: Skylines",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/255710/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 227300,
++  "title": "Euro Truck Simulator 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/227300/header.jpg",
++  "genres": [
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 220200,
++  "title": "Kerbal Space Program",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/220200/header.jpg",
++  "genres": [
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 294100,
++  "title": "RimWorld",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/294100/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 457140,
++  "title": "Oxygen Not Included",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/457140/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 975370,
++  "title": "Dwarf Fortress",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/975370/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 782330,
++  "title": "DOOM Eternal",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/782330/header.jpg",
++  "genres": [
++   "Шутер",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 3017860,
++  "title": "DOOM: The Dark Ages",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3017860/header.jpg",
++  "genres": [
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 1237970,
++  "title": "Titanfall® 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1237970/header.jpg",
++  "genres": [
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 8870,
++  "title": "BioShock Infinite: Legacy Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/8870/header.jpg",
++  "genres": [
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 397540,
++  "title": "Borderlands 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/397540/header.jpg",
++  "genres": [
++   "Шутер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 412020,
++  "title": "Metro Exodus",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/412020/header.jpg",
++  "genres": [
++   "Шутер",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 552520,
++  "title": "Far Cry® 5",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/552520/header.jpg",
++  "genres": [
++   "Шутер",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 447040,
++  "title": "Watch_Dogs® 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/447040/header.jpg",
++  "genres": [
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1659040,
++  "title": "HITMAN World of Assassination",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1659040/header.jpg",
++  "genres": [
++   "Экшен",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 403640,
++  "title": "Dishonored 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/403640/header.jpg",
++  "genres": [
++   "Экшен",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 480490,
++  "title": "Prey",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/480490/header.jpg",
++  "genres": [
++   "Шутер",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 337000,
++  "title": "Deus Ex: Mankind Divided",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/337000/header.jpg",
++  "genres": [
++   "Экшен",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 287700,
++  "title": "METAL GEAR SOLID V: THE PHANTOM PAIN",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/287700/header.jpg",
++  "genres": [
++   "Экшен",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 2050650,
++  "title": "Resident Evil 4",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2050650/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1196590,
++  "title": "Resident Evil Village",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1196590/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 883710,
++  "title": "Resident Evil 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/883710/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 952060,
++  "title": "Resident Evil 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/952060/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 1693980,
++  "title": "Dead Space",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1693980/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2124490,
++  "title": "SILENT HILL 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2124490/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 214490,
++  "title": "Alien: Isolation",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/214490/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 268050,
++  "title": "The Evil Within",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/268050/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 1304930,
++  "title": "The Outlast Trials",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1304930/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 414700,
++  "title": "Outlast 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/414700/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 57300,
++  "title": "Amnesia: The Dark Descent",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/57300/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 282140,
++  "title": "SOMA",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/282140/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 739630,
++  "title": "Phasmophobia",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/739630/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 381210,
++  "title": "Dead by Daylight",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/381210/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 534380,
++  "title": "Dying Light 2 Stay Human: Reloaded Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/534380/header.jpg",
++  "genres": [
++   "Экшен",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 1903340,
++  "title": "Clair Obscur: Expedition 33",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1903340/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 435150,
++  "title": "Divinity: Original Sin 2 - Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/435150/header.jpg",
++  "genres": [
++   "RPG",
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 291650,
++  "title": "Pillars of Eternity",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/291650/header.jpg",
++  "genres": [
++   "RPG",
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 2183930,
++  "title": "Expansion - Hearts of Iron IV: Arms Against Tyranny",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2183930/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1184370,
++  "title": "Pathfinder: Wrath of the Righteous - Enhanced Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1184370/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 640820,
++  "title": "Pathfinder: Kingmaker — Enhanced Plus Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/640820/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1328670,
++  "title": "Mass Effect™ издание Legendary",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1328670/header.jpg",
++  "genres": [
++   "RPG",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 47810,
++  "title": "Dragon Age: Origins - Ultimate Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/47810/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1222690,
++  "title": "«Dragon Age™ Инквизиция» ",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222690/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1845910,
++  "title": "Dragon Age™: На страже Завесы",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1845910/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 20920,
++  "title": "The Witcher 2: Assassins of Kings Enhanced Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/20920/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 532790,
++  "title": "Vampire: The Masquerade® - Bloodlines™ 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/532790/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 632470,
++  "title": "Disco Elysium - The Final Cut",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/632470/header.jpg",
++  "genres": [
++   "RPG",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 1687950,
++  "title": "Persona 5 Royal",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1687950/header.jpg",
++  "genres": [
++   "RPG",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 1113000,
++  "title": "Persona 4 Golden",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1113000/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1462040,
++  "title": "FINAL FANTASY VII REMAKE INTERGRADE",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1462040/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 2909400,
++  "title": "FINAL FANTASY VII REBIRTH",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2909400/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1608070,
++  "title": "CRISIS CORE –FINAL FANTASY VII– REUNION",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1608070/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 2515020,
++  "title": "FINAL FANTASY XVI",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2515020/header.jpg",
++  "genres": [
++   "RPG",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 637650,
++  "title": "FINAL FANTASY XV WINDOWS EDITION",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/637650/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 39210,
++  "title": "FINAL FANTASY XIV Online",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/39210/header.jpg",
++  "genres": [
++   "RPG",
++   "ММО"
++  ]
++ },
++ {
++  "appid": 740130,
++  "title": "Tales of ARISE",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/740130/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1235140,
++  "title": "Yakuza: Like a Dragon",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1235140/header.jpg",
++  "genres": [
++   "RPG",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2072450,
++  "title": "Like a Dragon: Infinite Wealth",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2072450/header.jpg",
++  "genres": [
++   "RPG",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2988580,
++  "title": "Yakuza 0 Director's Cut",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2988580/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 3717330,
++  "title": "Yakuza Kiwami",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3717330/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 3717340,
++  "title": "Yakuza Kiwami 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3717340/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2058190,
++  "title": "Lost Judgment",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2058190/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2375550,
++  "title": "Like a Dragon Gaiden: The Man Who Erased His Name",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2375550/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2344520,
++  "title": "Diablo® IV",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2344520/header.jpg",
++  "genres": [
++   "RPG",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 2536520,
++  "title": "Diablo II: Resurrected — издание Infernal",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2536520/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 200710,
++  "title": "Torchlight II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/200710/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 219990,
++  "title": "Grim Dawn",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/219990/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 2694490,
++  "title": "Path of Exile 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2694490/header.jpg",
++  "genres": [
++   "RPG",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 899770,
++  "title": "Last Epoch",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/899770/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 475150,
++  "title": "Titan Quest Anniversary Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/475150/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 719040,
++  "title": "Wasteland 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/719040/header.jpg",
++  "genres": [
++   "RPG",
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 1716740,
++  "title": "Starfield",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1716740/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1449110,
++  "title": "The Outer Worlds 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1449110/header.jpg",
++  "genres": [
++   "RPG",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2457220,
++  "title": "Avowed",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2457220/header.jpg",
++  "genres": [
++   "RPG",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1151340,
++  "title": "Fallout 76",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1151340/header.jpg",
++  "genres": [
++   "RPG",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 306130,
++  "title": "The Elder Scrolls® Online",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/306130/header.jpg",
++  "genres": [
++   "RPG",
++   "ММО"
++  ]
++ },
++ {
++  "appid": 22320,
++  "title": "The Elder Scrolls III: Morrowind® Game of the Year Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/22320/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 2623190,
++  "title": "The Elder Scrolls IV: Oblivion Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2623190/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1771300,
++  "title": "Kingdom Come: Deliverance II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1771300/header.jpg",
++  "genres": [
++   "RPG",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2687990,
++  "title": "The Black Guards of Odom - Desert Town Prison",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2687990/header.jpg",
++  "genres": [
++   "RPG",
++   "ММО"
++  ]
++ },
++ {
++  "appid": 1284210,
++  "title": "Guild Wars 2®",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1284210/header.jpg",
++  "genres": [
++   "RPG",
++   "ММО"
++  ]
++ },
++ {
++  "appid": 1325200,
++  "title": "Nioh 2 – The Complete Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1325200/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1448440,
++  "title": "Wo Long: Fallen Dynasty",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1448440/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 678960,
++  "title": "CODE VEIN",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/678960/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1282100,
++  "title": "REMNANT II®",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1282100/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 617290,
++  "title": "Remnant: From the Ashes",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/617290/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 367500,
++  "title": "Dragon's Dogma: Dark Arisen",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/367500/header.jpg",
++  "genres": [
++   "RPG",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2715540,
++  "title": "STAR WARS: Knights of the Old Republic Remake™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2715540/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 466300,
++  "title": "Planescape: Torment: Enhanced Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/466300/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 391540,
++  "title": "Undertale",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/391540/header.jpg",
++  "genres": [
++   "RPG",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1671210,
++  "title": "DELTARUNE",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1671210/header.jpg",
++  "genres": [
++   "RPG",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1593500,
++  "title": "God of War",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1593500/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2322010,
++  "title": "God of War Рагнарёк",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2322010/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2215430,
++  "title": "Призрак Цусимы: Режиссёрская версия",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2215430/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1817070,
++  "title": "Marvel’s Spider-Man Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1817070/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2651280,
++  "title": "Marvel Человек-Паук 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2651280/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 990080,
++  "title": "Хогвартс. Наследие",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/990080/header.jpg",
++  "genres": [
++   "Экшен",
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 2358720,
++  "title": "Black Myth: Wukong",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2358720/header.jpg",
++  "genres": [
++   "Экшен",
++   "Соулслайк"
++  ]
++ },
++ {
++  "appid": 2622380,
++  "title": "ELDEN RING NIGHTREIGN",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2622380/header.jpg",
++  "genres": [
++   "Экшен",
++   "Соулслайк"
++  ]
++ },
++ {
++  "appid": 1627720,
++  "title": "Lies of P",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1627720/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 3280350,
++  "title": "DEATH STRANDING 2: ON THE BEACH",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3280350/header.jpg",
++  "genres": [
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1850570,
++  "title": "DEATH STRANDING DIRECTOR'S CUT",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1850570/header.jpg",
++  "genres": [
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 870780,
++  "title": "CONTROL Ultimate Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/870780/header.jpg",
++  "genres": [
++   "Экшен",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 601150,
++  "title": "Devil May Cry 5",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/601150/header.jpg",
++  "genres": [
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 460790,
++  "title": "Bayonetta",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/460790/header.jpg",
++  "genres": [
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 524220,
++  "title": "NieR:Automata™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/524220/header.jpg",
++  "genres": [
++   "RPG",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 582010,
++  "title": "Monster Hunter: World",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/582010/header.jpg",
++  "genres": [
++   "Экшен",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1446780,
++  "title": "MONSTER HUNTER RISE",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1446780/header.jpg",
++  "genres": [
++   "Экшен",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 2246340,
++  "title": "Monster Hunter Wilds",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2246340/header.jpg",
++  "genres": [
++   "Экшен",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 241930,
++  "title": "Middle-earth™: Shadow of Mordor™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/241930/header.jpg",
++  "genres": [
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 356190,
++  "title": "Middle-earth™: Shadow of War™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/356190/header.jpg",
++  "genres": [
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 208650,
++  "title": "Batman™: Arkham Knight",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/208650/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 200260,
++  "title": "Batman: Arkham City - Game of the Year Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/200260/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 391220,
++  "title": "Rise of the Tomb Raider™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/391220/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 750920,
++  "title": "Shadow of the Tomb Raider: Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/750920/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1151640,
++  "title": "Horizon Zero Dawn™ Complete Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1151640/header.jpg",
++  "genres": [
++   "Экшен",
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 2420110,
++  "title": " Полное издание «Horizon Запретный Запад»",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2420110/header.jpg",
++  "genres": [
++   "Экшен",
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1259420,
++  "title": "Days Gone",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1259420/header.jpg",
++  "genres": [
++   "Экшен",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 752590,
++  "title": "A Plague Tale: Innocence",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/752590/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1182900,
++  "title": "A Plague Tale: Requiem",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1182900/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1172380,
++  "title": "ЗВЁЗДНЫЕ ВОЙНЫ Джедаи: Павший Орден™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172380/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1774580,
++  "title": "STAR WARS Jedi: Survivor™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1774580/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1888930,
++  "title": "Одни из нас™: Часть I",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1888930/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2531310,
++  "title": "Одни из нас™: Часть II Обновленная версия",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2531310/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1659420,
++  "title": "UNCHARTED™: Наследие воров. Коллекция",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1659420/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1895880,
++  "title": "Ratchet & Clank: Сквозь миры",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1895880/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 307690,
++  "title": "Sleeping Dogs: Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/307690/header.jpg",
++  "genres": [
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1030840,
++  "title": "Mafia: Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1030840/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 110800,
++  "title": "L.A. Noire",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/110800/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 582160,
++  "title": "Assassin's Creed Истоки",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/582160/header.jpg",
++  "genres": [
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 812140,
++  "title": "Assassin's Creed® Odyssey",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/812140/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 2208920,
++  "title": "Assassin's Creed Valhalla",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2208920/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 3035570,
++  "title": "Assassin's Creed Mirage",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3035570/header.jpg",
++  "genres": [
++   "Экшен",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 3751950,
++  "title": "Assassin's Creed Black Flag Resynced",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3751950/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2369390,
++  "title": "Far Cry® 6",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2369390/header.jpg",
++  "genres": [
++   "Шутер",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 225540,
++  "title": "Just Cause™ 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/225540/header.jpg",
++  "genres": [
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 204100,
++  "title": "Max Payne 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/204100/header.jpg",
++  "genres": [
++   "Экшен",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 234140,
++  "title": "Mad Max",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/234140/header.jpg",
++  "genres": [
++   "Экшен",
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 978300,
++  "title": "Saints Row®: The Third™ Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/978300/header.jpg",
++  "genres": [
++   "Экшен",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1817230,
++  "title": "Hi-Fi RUSH",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1817230/header.jpg",
++  "genres": [
++   "Экшен",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2144740,
++  "title": "Ghostrunner 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2144740/header.jpg",
++  "genres": [
++   "Экшен",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1475810,
++  "title": "Ghostwire: Tokyo",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1475810/header.jpg",
++  "genres": [
++   "Экшен",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 1252330,
++  "title": "DEATHLOOP",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1252330/header.jpg",
++  "genres": [
++   "Экшен",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 668580,
++  "title": "Atomic Heart",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/668580/header.jpg",
++  "genres": [
++   "Шутер",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 934700,
++  "title": "Dead Island 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/934700/header.jpg",
++  "genres": [
++   "Экшен",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 312660,
++  "title": "Sniper Elite 4",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/312660/header.jpg",
++  "genres": [
++   "Экшен",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 201810,
++  "title": "Wolfenstein: The New Order",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/201810/header.jpg",
++  "genres": [
++   "Шутер",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 612880,
++  "title": "Wolfenstein II: The New Colossus",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/612880/header.jpg",
++  "genres": [
++   "Шутер",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 532210,
++  "title": "Life is Strange 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/532210/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 383870,
++  "title": "Firewatch",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/383870/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 501300,
++  "title": "What Remains of Edith Finch",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/501300/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 221910,
++  "title": "The Stanley Parable",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/221910/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 1703340,
++  "title": "The Stanley Parable: Ultra Deluxe",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1703340/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 1222140,
++  "title": "Detroit: Become Human",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222140/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 2172010,
++  "title": "Дожить до рассвета",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2172010/header.jpg",
++  "genres": [
++   "Приключение",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 3884860,
++  "title": "The Wolf Among Us Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3884860/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 330830,
++  "title": "Tales from the Borderlands",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/330830/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 2060130,
++  "title": "Return to Monkey Island",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2060130/header.jpg",
++  "genres": [
++   "Приключение",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 3709430,
++  "title": "Witch's Apocalyptic Journey",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3709430/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 384190,
++  "title": "ABZU",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/384190/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 683320,
++  "title": "GRIS",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/683320/header.jpg",
++  "genres": [
++   "Приключение",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 481510,
++  "title": "Night in the Woods",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/481510/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 433430,
++  "title": "Oxenfree - OST",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/433430/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 1055540,
++  "title": "A Short Hike",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1055540/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 972660,
++  "title": "Издание Spiritfarer®: Farewell",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/972660/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 1135690,
++  "title": "Unpacking",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1135690/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1205520,
++  "title": "Pentiment",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1205520/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 757310,
++  "title": "Sable",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/757310/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1332010,
++  "title": "Stray",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1332010/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1868140,
++  "title": "DAVE THE DIVER",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1868140/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1562430,
++  "title": "DREDGE",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1562430/header.jpg",
++  "genres": [
++   "Приключение",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 894020,
++  "title": "Death's Door",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/894020/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 553420,
++  "title": "TUNIC",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/553420/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 239030,
++  "title": "Papers, Please",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/239030/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 282070,
++  "title": "This War of Mine",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/282070/header.jpg",
++  "genres": [
++   "Выживание",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 206440,
++  "title": "To the Moon",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/206440/header.jpg",
++  "genres": [
++   "Нарратив",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 698780,
++  "title": "Doki Doki Literature Club!",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/698780/header.jpg",
++  "genres": [
++   "Нарратив",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 412830,
++  "title": "STEINS;GATE",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/412830/header.jpg",
++  "genres": [
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 257850,
++  "title": "Hyper Light Drifter",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/257850/header.jpg",
++  "genres": [
++   "Экшен",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1262350,
++  "title": "SIGNALIS",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1262350/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1887840,
++  "title": "Another Crab's Treasure",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1887840/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1295660,
++  "title": "Sid Meier's Civilization VII",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1295660/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 8930,
++  "title": "Sid Meier's Civilization® V",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/8930/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 594570,
++  "title": "Total War: WARHAMMER II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/594570/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 779340,
++  "title": "Total War: THREE KINGDOMS",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/779340/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 201270,
++  "title": "Total War: SHOGUN 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/201270/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 214950,
++  "title": "Total War: ROME II - Emperor Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/214950/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 529340,
++  "title": "Victoria 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/529340/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 916440,
++  "title": "Anno 1800",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/916440/header.jpg",
++  "genres": [
++   "Стратегия",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 813780,
++  "title": "Age of Empires II: Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/813780/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1466860,
++  "title": "Age of Empires IV: Anniversary Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1466860/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1934680,
++  "title": "Age of Mythology: Retold",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1934680/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1213210,
++  "title": "Command & Conquer™ Remastered Collection",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1213210/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1677280,
++  "title": "Company of Heroes 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1677280/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 949230,
++  "title": "Cities: Skylines II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/949230/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1601580,
++  "title": "Frostpunk 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1601580/header.jpg",
++  "genres": [
++   "Стратегия",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 1336490,
++  "title": "Against the Storm",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1336490/header.jpg",
++  "genres": [
++   "Стратегия",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 1363080,
++  "title": "Manor Lords",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1363080/header.jpg",
++  "genres": [
++   "Стратегия",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 466560,
++  "title": "Northgard: Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/466560/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 644930,
++  "title": "They Are Billions",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/644930/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1066780,
++  "title": "Transport Fever 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1066780/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 492720,
++  "title": "Tropico 6",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/492720/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 3215050,
++  "title": "Surviving Mars: Relaunched",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3215050/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1062090,
++  "title": "Timberborn",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1062090/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 268500,
++  "title": "XCOM® 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/268500/header.jpg",
++  "genres": [
++   "Тактика",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 590380,
++  "title": "Into the Breach",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/590380/header.jpg",
++  "genres": [
++   "Тактика",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 418240,
++  "title": "Shadow Tactics: Blades of the Shogun",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/418240/header.jpg",
++  "genres": [
++   "Тактика",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 610370,
++  "title": "Desperados III",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/610370/header.jpg",
++  "genres": [
++   "Тактика",
++   "Стелс"
++  ]
++ },
++ {
++  "appid": 1084160,
++  "title": "Jagged Alliance 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1084160/header.jpg",
++  "genres": [
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 673880,
++  "title": "Warhammer 40,000: Mechanicus",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/673880/header.jpg",
++  "genres": [
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 1527950,
++  "title": "Wartales",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1527950/header.jpg",
++  "genres": [
++   "Тактика",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 867210,
++  "title": "Songs of Conquest",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/867210/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 4921760,
++  "title": "Heroes of Might and Magic III",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/4921760/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 960090,
++  "title": "Bloons TD 6",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/960090/header.jpg",
++  "genres": [
++   "Стратегия",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 701160,
++  "title": "Kingdom Two Crowns",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/701160/header.jpg",
++  "genres": [
++   "Стратегия",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2239150,
++  "title": "Thronefall",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2239150/header.jpg",
++  "genres": [
++   "Стратегия",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 526870,
++  "title": "Satisfactory",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/526870/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1366540,
++  "title": "Dyson Sphere Program",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1366540/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1594320,
++  "title": "Captain of Industry",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1594320/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 233450,
++  "title": "Prison Architect",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/233450/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1190970,
++  "title": "Хаус Флиппер 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1190970/header.jpg",
++  "genres": [
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 2968420,
++  "title": "PowerWash Simulator 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2968420/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 535930,
++  "title": "Two Point Hospital",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/535930/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 2688950,
++  "title": "Planet Coaster 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2688950/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 3219030,
++  "title": "Planet Zoo 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3219030/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 359320,
++  "title": "Elite Dangerous",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/359320/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 275850,
++  "title": "No Man's Sky",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/275850/header.jpg",
++  "genres": [
++   "Выживание",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 244850,
++  "title": "Space Engineers",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/244850/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Песочница"
++  ]
++ },
++ {
++  "appid": 361420,
++  "title": "ASTRONEER",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/361420/header.jpg",
++  "genres": [
++   "Выживание",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 648800,
++  "title": "Raft",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/648800/header.jpg",
++  "genres": [
++   "Выживание",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1248130,
++  "title": "Farming Simulator 22",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1248130/header.jpg",
++  "genres": [
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 2300320,
++  "title": "Farming Simulator 25",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2300320/header.jpg",
++  "genres": [
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 270880,
++  "title": "American Truck Simulator",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/270880/header.jpg",
++  "genres": [
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 1465360,
++  "title": "SnowRunner",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1465360/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 284160,
++  "title": "BeamNG.drive",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/284160/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 244210,
++  "title": "Assetto Corsa",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/244210/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 805550,
++  "title": "Assetto Corsa Competizione",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/805550/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 107410,
++  "title": "Arma 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/107410/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 2473420,
++  "title": "Football Manager 2024 In-game Editor",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2473420/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Спорт"
++  ]
++ },
++ {
++  "appid": 4358690,
++  "title": "Graveyard Keeper 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/4358690/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 666140,
++  "title": "My Time at Portia",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/666140/header.jpg",
++  "genres": [
++   "Симулятор",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1084600,
++  "title": "My Time at Sandrock",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1084600/header.jpg",
++  "genres": [
++   "Симулятор",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1158160,
++  "title": "Coral Island",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1158160/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1062520,
++  "title": "Dinkum",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1062520/header.jpg",
++  "genres": [
++   "Выживание",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 387990,
++  "title": "Scrap Mechanic",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/387990/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Песочница"
++  ]
++ },
++ {
++  "appid": 3352490,
++  "title": "Besiege Together",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3352490/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 1850160,
++  "title": "Poly Bridge 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1850160/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 2162800,
++  "title": "shapez 2 - Factory",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2162800/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2670630,
++  "title": "Supermarket Simulator",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2670630/header.jpg",
++  "genres": [
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 392160,
++  "title": "X4: Foundations",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/392160/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1912410,
++  "title": "Minecraft Dungeons II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1912410/header.jpg",
++  "genres": [
++   "Песочница",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 1962700,
++  "title": "Subnautica 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1962700/header.jpg",
++  "genres": [
++   "Выживание",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 848450,
++  "title": "Subnautica: Below Zero",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/848450/header.jpg",
++  "genres": [
++   "Выживание",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 242760,
++  "title": "The Forest",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/242760/header.jpg",
++  "genres": [
++   "Выживание",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 1326470,
++  "title": "Sons Of The Forest",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1326470/header.jpg",
++  "genres": [
++   "Выживание",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 305620,
++  "title": "The Long Dark",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/305620/header.jpg",
++  "genres": [
++   "Выживание",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 219740,
++  "title": "Don't Starve",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/219740/header.jpg",
++  "genres": [
++   "Выживание",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 322330,
++  "title": "Don't Starve Together",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/322330/header.jpg",
++  "genres": [
++   "Выживание",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 108600,
++  "title": "Project Zomboid",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/108600/header.jpg",
++  "genres": [
++   "Выживание",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 251570,
++  "title": "7 Days to Die",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/251570/header.jpg",
++  "genres": [
++   "Выживание",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 221100,
++  "title": "DayZ",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/221100/header.jpg",
++  "genres": [
++   "Выживание",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 440900,
++  "title": "Conan Exiles Enhanced",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/440900/header.jpg",
++  "genres": [
++   "Выживание",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1604030,
++  "title": "V Rising",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1604030/header.jpg",
++  "genres": [
++   "Выживание",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1203620,
++  "title": "Enshrouded",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1203620/header.jpg",
++  "genres": [
++   "Выживание",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 2661300,
++  "title": "Grounded 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2661300/header.jpg",
++  "genres": [
++   "Выживание",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 815370,
++  "title": "Green Hell",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/815370/header.jpg",
++  "genres": [
++   "Выживание",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1149460,
++  "title": "ICARUS",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1149460/header.jpg",
++  "genres": [
++   "Выживание",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1928980,
++  "title": "Nightingale",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1928980/header.jpg",
++  "genres": [
++   "Выживание",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1284190,
++  "title": "The Planet Crafter",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1284190/header.jpg",
++  "genres": [
++   "Выживание",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 3976770,
++  "title": "Stranded Deep 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3976770/header.jpg",
++  "genres": [
++   "Выживание",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 1129580,
++  "title": "Medieval Dynasty",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1129580/header.jpg",
++  "genres": [
++   "Выживание",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 1621690,
++  "title": "Core Keeper",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1621690/header.jpg",
++  "genres": [
++   "Выживание",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 5296590,
++  "title": "Overwatch®: стартовый набор — 6-й сезон 2026 г.",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/5296590/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1172470,
++  "title": "Apex Legends™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172470/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1085660,
++  "title": "Destiny 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1085660/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 230410,
++  "title": "Warframe",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/230410/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 440,
++  "title": "Team Fortress 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/440/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 550,
++  "title": "Left 4 Dead 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/550/header.jpg",
++  "genres": [
++   "Шутер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 218620,
++  "title": "PAYDAY 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/218620/header.jpg",
++  "genres": [
++   "Шутер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 548430,
++  "title": "Deep Rock Galactic",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/548430/header.jpg",
++  "genres": [
++   "Шутер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 553850,
++  "title": "HELLDIVERS™ 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/553850/header.jpg",
++  "genres": [
++   "Шутер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1229490,
++  "title": "ULTRAKILL",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1229490/header.jpg",
++  "genres": [
++   "Шутер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2973120,
++  "title": "Dusk City",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2973120/header.jpg",
++  "genres": [
++   "Шутер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 362890,
++  "title": "Black Mesa",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/362890/header.jpg",
++  "genres": [
++   "Шутер",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 49520,
++  "title": "Borderlands 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/49520/header.jpg",
++  "genres": [
++   "Шутер",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 482400,
++  "title": "System Shock",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/482400/header.jpg",
++  "genres": [
++   "Шутер",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 1238840,
++  "title": "Battlefield™ 1",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1238840/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1238810,
++  "title": "Battlefield™ V",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1238810/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1517290,
++  "title": "Battlefield™ 2042",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1517290/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 686810,
++  "title": "Hell Let Loose",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/686810/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 359550,
++  "title": "Tom Clancy's Rainbow Six Siege",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/359550/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 594650,
++  "title": "Hunt: Showdown 1896",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/594650/header.jpg",
++  "genres": [
++   "Шутер",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 504230,
++  "title": "Celeste",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/504230/header.jpg",
++  "genres": [
++   "Платформер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 261570,
++  "title": "Ori and the Blind Forest",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/261570/header.jpg",
++  "genres": [
++   "Платформер",
++   "Метроидвания"
++  ]
++ },
++ {
++  "appid": 1057090,
++  "title": "Ori and the Will of the Wisps",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1057090/header.jpg",
++  "genres": [
++   "Платформер",
++   "Метроидвания"
++  ]
++ },
++ {
++  "appid": 268910,
++  "title": "Cuphead",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/268910/header.jpg",
++  "genres": [
++   "Платформер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 588650,
++  "title": "Dead Cells",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/588650/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Метроидвания"
++  ]
++ },
++ {
++  "appid": 460950,
++  "title": "Katana ZERO",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/460950/header.jpg",
++  "genres": [
++   "Платформер",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 219150,
++  "title": "Hotline Miami",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/219150/header.jpg",
++  "genres": [
++   "Экшен",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 274170,
++  "title": "Hotline Miami 2: Wrong Number",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/274170/header.jpg",
++  "genres": [
++   "Экшен",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 253230,
++  "title": "A Hat in Time",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/253230/header.jpg",
++  "genres": [
++   "Платформер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 607080,
++  "title": "Psychonauts 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/607080/header.jpg",
++  "genres": [
++   "Платформер",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2114740,
++  "title": "Blasphemous 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2114740/header.jpg",
++  "genres": [
++   "Метроидвания",
++   "Соулслайк"
++  ]
++ },
++ {
++  "appid": 40800,
++  "title": "Super Meat Boy",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/40800/header.jpg",
++  "genres": [
++   "Платформер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 4084710,
++  "title": "Rayman Legends Retold",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/4084710/header.jpg",
++  "genres": [
++   "Платформер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1809540,
++  "title": "Nine Sols",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1809540/header.jpg",
++  "genres": [
++   "Метроидвания",
++   "Соулслайк"
++  ]
++ },
++ {
++  "appid": 813230,
++  "title": "ANIMAL WELL",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/813230/header.jpg",
++  "genres": [
++   "Метроидвания",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 1225570,
++  "title": "Unravel Two",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1225570/header.jpg",
++  "genres": [
++   "Платформер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 312520,
++  "title": "Rain World",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/312520/header.jpg",
++  "genres": [
++   "Платформер",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 2231450,
++  "title": "Pizza Tower",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2231450/header.jpg",
++  "genres": [
++   "Платформер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 584400,
++  "title": "Sonic Mania",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/584400/header.jpg",
++  "genres": [
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 996580,
++  "title": "Spyro™ Reignited Trilogy",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/996580/header.jpg",
++  "genres": [
++   "Платформер",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 322170,
++  "title": "Geometry Dash",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/322170/header.jpg",
++  "genres": [
++   "Платформер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 4474080,
++  "title": "Please, Come Inside",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/4474080/header.jpg",
++  "genres": [
++   "Платформер",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 2214822,
++  "title": "Atomic Heart - Trapped in Limbo",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2214822/header.jpg",
++  "genres": [
++   "Платформер",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 424840,
++  "title": "Little Nightmares",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/424840/header.jpg",
++  "genres": [
++   "Приключение",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 860510,
++  "title": "Little Nightmares II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/860510/header.jpg",
++  "genres": [
++   "Приключение",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 2868840,
++  "title": "Slay the Spire 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2868840/header.jpg",
++  "genres": [
++   "Карточная",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 2742830,
++  "title": "Monster Train 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2742830/header.jpg",
++  "genres": [
++   "Карточная",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 1092790,
++  "title": "Inscryption",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1092790/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Карточная"
++  ]
++ },
++ {
++  "appid": 2379780,
++  "title": "Balatro",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2379780/header.jpg",
++  "genres": [
++   "Карточная",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 632360,
++  "title": "Risk of Rain 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/632360/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 311690,
++  "title": "Enter the Gungeon",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/311690/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 250900,
++  "title": "The Binding of Isaac: Rebirth",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/250900/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 212680,
++  "title": "FTL: Faster Than Light",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/212680/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 262060,
++  "title": "Darkest Dungeon®",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/262060/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 1940340,
++  "title": "Darkest Dungeon® II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1940340/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 1313140,
++  "title": "Cult of the Lamb",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1313140/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 1253920,
++  "title": "Rogue Legacy 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1253920/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 1794680,
++  "title": "Vampire Survivors",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1794680/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1147560,
++  "title": "Skul: The Hero Slayer",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1147560/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 881100,
++  "title": "Noita",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/881100/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Песочница"
++  ]
++ },
++ {
++  "appid": 418530,
++  "title": "Spelunky 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/418530/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 242680,
++  "title": "Nuclear Throne",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/242680/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 1217060,
++  "title": "Gunfire Reborn",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1217060/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 1551360,
++  "title": "Forza Horizon 5",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1551360/header.jpg",
++  "genres": [
++   "Гонки",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 5067200,
++  "title": "Forza Horizon 6 2024 Mercedes-AMG GT 63 4MATIC+",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/5067200/header.jpg",
++  "genres": [
++   "Гонки",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 1846380,
++  "title": "Need for Speed™ Unbound",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1846380/header.jpg",
++  "genres": [
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 1203190,
++  "title": "Wreckfest 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1203190/header.jpg",
++  "genres": [
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 2225070,
++  "title": "Trackmania",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2225070/header.jpg",
++  "genres": [
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 550320,
++  "title": "art of rally",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/550320/header.jpg",
++  "genres": [
++   "Гонки",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1364780,
++  "title": "Street Fighter™ 6",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1364780/header.jpg",
++  "genres": [
++   "Файтинг"
++  ]
++ },
++ {
++  "appid": 1778820,
++  "title": "TEKKEN 8",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1778820/header.jpg",
++  "genres": [
++   "Файтинг"
++  ]
++ },
++ {
++  "appid": 1971870,
++  "title": "Mortal Kombat 1",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1971870/header.jpg",
++  "genres": [
++   "Файтинг"
++  ]
++ },
++ {
++  "appid": 976310,
++  "title": "Mortal Kombat 11",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/976310/header.jpg",
++  "genres": [
++   "Файтинг"
++  ]
++ },
++ {
++  "appid": 1384160,
++  "title": "GUILTY GEAR -STRIVE-",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1384160/header.jpg",
++  "genres": [
++   "Файтинг"
++  ]
++ },
++ {
++  "appid": 678950,
++  "title": "DRAGON BALL FighterZ",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/678950/header.jpg",
++  "genres": [
++   "Файтинг"
++  ]
++ },
++ {
++  "appid": 1426210,
++  "title": "It Takes Two",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1426210/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1222700,
++  "title": "A Way Out",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222700/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 728880,
++  "title": "Overcooked! 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/728880/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 1599600,
++  "title": "PlateUp!",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1599600/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 477160,
++  "title": "Human Fall Flat",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/477160/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 285900,
++  "title": "Gang Beasts",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/285900/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1172620,
++  "title": "Sea of Thieves: 2026 Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1172620/header.jpg",
++  "genres": [
++   "Приключение",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 602960,
++  "title": "Barotrauma",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/602960/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 1641700,
++  "title": "Moving Out 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1641700/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 204360,
++  "title": "Castle Crashers®",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/204360/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2644470,
++  "title": "PICO PARK 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2644470/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 2211170,
++  "title": "Unrailed 2: Back on Track",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2211170/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 865360,
++  "title": "We Were Here Together",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/865360/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 2567870,
++  "title": "Chained Together",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2567870/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2881650,
++  "title": "Content Warning",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2881650/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 690640,
++  "title": "Trine 4: The Nightmare Prince",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/690640/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 274190,
++  "title": "Broforce",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/274190/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 252110,
++  "title": "Lovers in a Dangerous Spacetime",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/252110/header.jpg",
++  "genres": [
++   "Кооператив",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 3720100,
++  "title": "ARK: Lost Colony Expansion Pass",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3720100/header.jpg",
++  "genres": [
++   "ММО",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 3384600,
++  "title": "Professor Layton and the New World of Steam",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3384600/header.jpg",
++  "genres": [
++   "ММО",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 761890,
++  "title": "Albion Online",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/761890/header.jpg",
++  "genres": [
++   "ММО",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 8500,
++  "title": "EVE Online",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/8500/header.jpg",
++  "genres": [
++   "ММО",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1343370,
++  "title": "Old School RuneScape",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1343370/header.jpg",
++  "genres": [
++   "ММО",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 236390,
++  "title": "War Thunder",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/236390/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 2073850,
++  "title": "THE FINALS",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2073850/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 2767030,
++  "title": "Marvel Rivals",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2767030/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 444090,
++  "title": "Paladins®",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/444090/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 386180,
++  "title": "Crossout Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/386180/header.jpg",
++  "genres": [
++   "Экшен",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 2139460,
++  "title": "Once Human",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2139460/header.jpg",
++  "genres": [
++   "ММО",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 210970,
++  "title": "The Witness",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/210970/header.jpg",
++  "genres": [
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 835960,
++  "title": "The Talos Principle 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/835960/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 736260,
++  "title": "Baba Is You",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/736260/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2414630,
++  "title": "Hollow Cocoon",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2414630/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1049410,
++  "title": "Superliminal",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1049410/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1619280,
++  "title": "Machinarium 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1619280/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 653530,
++  "title": "Return of the Obra Dinn",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/653530/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 557600,
++  "title": "Gorogoa",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/557600/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 3538660,
++  "title": "Red Filament",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3538660/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2121980,
++  "title": "Void Stranger",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2121980/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1569580,
++  "title": "Blue Prince",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1569580/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1931770,
++  "title": "Chants of Sennaar",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1931770/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 1677770,
++  "title": "The Case of the Golden Idol",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1677770/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 353540,
++  "title": "Stephen's Sausage Roll",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/353540/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1052990,
++  "title": "A Monster's Expedition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1052990/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 499180,
++  "title": "Braid, Anniversary Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/499180/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 473950,
++  "title": "Manifold Garden",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/473950/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 219890,
++  "title": "Antichamber",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/219890/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 594330,
++  "title": "Visage",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/594330/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 319510,
++  "title": "Five Nights at Freddy's",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/319510/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 3708010,
++  "title": "Darkwood 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3708010/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 999220,
++  "title": "Amnesia: Rebirth",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/999220/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1295920,
++  "title": "The Mortuary Assistant",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1295920/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 1274570,
++  "title": "DEVOUR",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1274570/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1987080,
++  "title": "Inside the Backrooms",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1987080/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1766740,
++  "title": "Choo-Choo Charles",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1766740/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1670870,
++  "title": "MADiSON",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1670870/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 1544020,
++  "title": "The Callisto Protocol™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1544020/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 418370,
++  "title": "Resident Evil 7 Biohazard",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/418370/header.jpg",
++  "genres": [
++   "Хоррор"
++  ]
++ },
++ {
++  "appid": 21690,
++  "title": "Resident Evil 5",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/21690/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1989270,
++  "title": "Slay the Princess — The Pristine Cut",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1989270/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 913740,
++  "title": "WORLD OF HORROR",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/913740/header.jpg",
++  "genres": [
++   "Хоррор",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 2183900,
++  "title": "Warhammer 40,000: Space Marine 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2183900/header.jpg",
++  "genres": [
++   "Экшен",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 1643320,
++  "title": "S.T.A.L.K.E.R. 2: Heart of Chornobyl",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1643320/header.jpg",
++  "genres": [
++   "Шутер",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 414340,
++  "title": "Hellblade: Senua's Sacrifice",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/414340/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2461850,
++  "title": "Hellblade II: Senua’s Saga",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2461850/header.jpg",
++  "genres": [
++   "Приключение",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 220240,
++  "title": "Far Cry 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/220240/header.jpg",
++  "genres": [
++   "Шутер",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 233270,
++  "title": "Far Cry 3 - Blood Dragon",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/233270/header.jpg",
++  "genres": [
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 298110,
++  "title": "Far Cry® 4",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/298110/header.jpg",
++  "genres": [
++   "Шутер",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 33230,
++  "title": "Assassin's Creed 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/33230/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 911400,
++  "title": "Assassin's Creed® III Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/911400/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 368500,
++  "title": "Assassin's Creed Синдикат",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/368500/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 35020,
++  "title": "Batman: Arkham Asylum Demo",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/35020/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 209000,
++  "title": "Batman™: Arkham Origins",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/209000/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 606280,
++  "title": "Darksiders III",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/606280/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 388410,
++  "title": "Darksiders II Deathinitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/388410/header.jpg",
++  "genres": [
++   "Экшен",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 220440,
++  "title": "DmC: Devil May Cry",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/220440/header.jpg",
++  "genres": [
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 235460,
++  "title": "METAL GEAR RISING: REVENGEANCE",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/235460/header.jpg",
++  "genres": [
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 775500,
++  "title": "SCARLET NEXUS",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/775500/header.jpg",
++  "genres": [
++   "Экшен",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1343240,
++  "title": "Thymesia",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1343240/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1283400,
++  "title": "Steelrising",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1283400/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1501750,
++  "title": "Lords of the Fallen",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1501750/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 378540,
++  "title": "The Surge",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/378540/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2584270,
++  "title": "Mortal Shell II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2584270/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 4375420,
++  "title": "The Ashen OZ",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/4375420/header.jpg",
++  "genres": [
++   "Соулслайк",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 17410,
++  "title": "Mirror's Edge™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/17410/header.jpg",
++  "genres": [
++   "Экшен",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 1030830,
++  "title": "Mafia II: Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1030830/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 360430,
++  "title": "Mafia III: Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/360430/header.jpg",
++  "genres": [
++   "Экшен",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 936790,
++  "title": "Life is Strange: True Colors",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/936790/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 304390,
++  "title": "FOR HONOR™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/304390/header.jpg",
++  "genres": [
++   "Экшен",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 629760,
++  "title": "MORDHAU",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/629760/header.jpg",
++  "genres": [
++   "Экшен",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1824220,
++  "title": "Chivalry 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1824220/header.jpg",
++  "genres": [
++   "Экшен",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 232090,
++  "title": "Killing Floor 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/232090/header.jpg",
++  "genres": [
++   "Шутер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 552500,
++  "title": "Warhammer: Vermintide 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/552500/header.jpg",
++  "genres": [
++   "Экшен",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1361210,
++  "title": "Warhammer 40,000: Darktide",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1361210/header.jpg",
++  "genres": [
++   "Экшен",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 924970,
++  "title": "Back 4 Blood",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/924970/header.jpg",
++  "genres": [
++   "Шутер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 699130,
++  "title": "World War Z",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/699130/header.jpg",
++  "genres": [
++   "Шутер",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 581320,
++  "title": "Insurgency: Sandstorm",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/581320/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 393380,
++  "title": "Squad",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/393380/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1144200,
++  "title": "Ready or Not",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1144200/header.jpg",
++  "genres": [
++   "Шутер",
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 1237950,
++  "title": "STAR WARS™ Battlefront™ II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1237950/header.jpg",
++  "genres": [
++   "Шутер",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 1221250,
++  "title": "NORCO",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1221250/header.jpg",
++  "genres": [
++   "Приключение",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 569860,
++  "title": "Thimbleweed Park™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/569860/header.jpg",
++  "genres": [
++   "Приключение",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 232790,
++  "title": "Broken Age",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/232790/header.jpg",
++  "genres": [
++   "Приключение",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 32360,
++  "title": "The Secret of Monkey Island: Special Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/32360/header.jpg",
++  "genres": [
++   "Приключение",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 32460,
++  "title": "Monkey Island™ 2 Special Edition: LeChuck’s Revenge™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/32460/header.jpg",
++  "genres": [
++   "Приключение",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 388210,
++  "title": "Day of the Tentacle Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/388210/header.jpg",
++  "genres": [
++   "Приключение",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 228360,
++  "title": "Full Throttle Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/228360/header.jpg",
++  "genres": [
++   "Приключение",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 316790,
++  "title": "Grim Fandango Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/316790/header.jpg",
++  "genres": [
++   "Приключение",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 224760,
++  "title": "FEZ",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/224760/header.jpg",
++  "genres": [
++   "Платформер",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 231160,
++  "title": "The Swapper",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/231160/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 22000,
++  "title": "World of Goo",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/22000/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 3385670,
++  "title": "World of Goo 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3385670/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 375820,
++  "title": "Human Resource Machine",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/375820/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 558990,
++  "title": "Opus Magnum",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/558990/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 716490,
++  "title": "EXAPUNKS",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/716490/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 287980,
++  "title": "Mini Metro",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/287980/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 1455840,
++  "title": "Dorfromantik",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1455840/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2368930,
++  "title": "ISLANDERS: New Shores",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2368930/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1291340,
++  "title": "Townscaper",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1291340/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1629520,
++  "title": "A Little to the Left",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1629520/header.jpg",
++  "genres": [
++   "Головоломка",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 914800,
++  "title": "Coffee Talk",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/914800/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 447530,
++  "title": "VA-11 Hall-A: Cyberpunk Bartender Action",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/447530/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 5628110,
++  "title": "OneShot: The Pancake Episode",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/5628110/header.jpg",
++  "genres": [
++   "Нарратив",
++   "Головоломка"
++  ]
++ },
++ {
++  "appid": 337340,
++  "title": "Finding Paradise",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/337340/header.jpg",
++  "genres": [
++   "Нарратив",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1182620,
++  "title": "Impostor Factory",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1182620/header.jpg",
++  "genres": [
++   "Нарратив",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 933480,
++  "title": "Enderal: Forgotten Stories",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/933480/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 5846050,
++  "title": "Risen Isles",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/5846050/header.jpg",
++  "genres": [
++   "RPG",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 288470,
++  "title": "Fable Anniversary",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/288470/header.jpg",
++  "genres": [
++   "RPG",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1041720,
++  "title": "Kingdoms of Amalur: Re-Reckoning",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1041720/header.jpg",
++  "genres": [
++   "RPG",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2849490,
++  "title": "Outward 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2849490/header.jpg",
++  "genres": [
++   "RPG",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 900040,
++  "title": "ELEX II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/900040/header.jpg",
++  "genres": [
++   "RPG",
++   "Открытый мир"
++  ]
++ },
++ {
++  "appid": 606880,
++  "title": "GreedFall",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/606880/header.jpg",
++  "genres": [
++   "RPG",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 2221920,
++  "title": "Immortals Fenyx Rising",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2221920/header.jpg",
++  "genres": [
++   "RPG",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 429660,
++  "title": "Tales of Berseria™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/429660/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 589360,
++  "title": "Ni no Kuni™ II: Revenant Kingdom",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/589360/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1446650,
++  "title": "BRAVELY DEFAULT II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1446650/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 3014320,
++  "title": "OCTOPATH TRAVELER 0",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/3014320/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1971650,
++  "title": "OCTOPATH TRAVELER II",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1971650/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 613830,
++  "title": "CHRONO TRIGGER®",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/613830/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 595520,
++  "title": "FINAL FANTASY XII THE ZODIAC AGE",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/595520/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1244090,
++  "title": "Sea of Stars: Sunset Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1244090/header.jpg",
++  "genres": [
++   "RPG",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1229240,
++  "title": "Chained Echoes",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1229240/header.jpg",
++  "genres": [
++   "RPG",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 368340,
++  "title": "CrossCode",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/368340/header.jpg",
++  "genres": [
++   "RPG",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2305370,
++  "title": "Eastward - Octopia",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2305370/header.jpg",
++  "genres": [
++   "Приключение",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2350790,
++  "title": "Moonlighter 2: The Endless Vault",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2350790/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1321440,
++  "title": "Cassette Beasts",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1321440/header.jpg",
++  "genres": [
++   "RPG",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 1295510,
++  "title": "DRAGON QUEST® XI S: Echoes of an Elusive Age™ - Definitive Edition",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1295510/header.jpg",
++  "genres": [
++   "RPG"
++  ]
++ },
++ {
++  "appid": 2510960,
++  "title": "Temtem: Swarm",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2510960/header.jpg",
++  "genres": [
++   "RPG",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 65980,
++  "title": "Sid Meier's Civilization®: Beyond Earth™",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/65980/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 200510,
++  "title": "XCOM: Enemy Unknown",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/200510/header.jpg",
++  "genres": [
++   "Тактика",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 839770,
++  "title": "Phoenix Point",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/839770/header.jpg",
++  "genres": [
++   "Тактика",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1184050,
++  "title": "Gears Tactics",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1184050/header.jpg",
++  "genres": [
++   "Тактика"
++  ]
++ },
++ {
++  "appid": 243970,
++  "title": "Invisible, Inc.",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/243970/header.jpg",
++  "genres": [
++   "Тактика",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 237990,
++  "title": "The Banner Saga",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/237990/header.jpg",
++  "genres": [
++   "Тактика",
++   "Нарратив"
++  ]
++ },
++ {
++  "appid": 365360,
++  "title": "Battle Brothers",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/365360/header.jpg",
++  "genres": [
++   "Тактика",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 763890,
++  "title": "Wildermyth",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/763890/header.jpg",
++  "genres": [
++   "Тактика",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 244160,
++  "title": "Homeworld Remastered Collection",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/244160/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1605220,
++  "title": "Dune: Spice Wars",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1605220/header.jpg",
++  "genres": [
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1113120,
++  "title": "IXION",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1113120/header.jpg",
++  "genres": [
++   "Стратегия",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 784150,
++  "title": "Workers & Resources: Soviet Republic",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/784150/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1331550,
++  "title": "Big Ambitions",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1331550/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 858810,
++  "title": "Dawn of Man",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/858810/header.jpg",
++  "genres": [
++   "Выживание",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 233860,
++  "title": "Kenshi",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/233860/header.jpg",
++  "genres": [
++   "RPG",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 48700,
++  "title": "Mount & Blade: Warband",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/48700/header.jpg",
++  "genres": [
++   "RPG",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 261550,
++  "title": "Mount & Blade II: Bannerlord",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/261550/header.jpg",
++  "genres": [
++   "RPG",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1044720,
++  "title": "Farthest Frontier",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1044720/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Выживание"
++  ]
++ },
++ {
++  "appid": 1863430,
++  "title": "Dragonkin: The Banished",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1863430/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 2958130,
++  "title": "Jurassic World Evolution 3",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2958130/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1244460,
++  "title": "Jurassic World Evolution 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1244460/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 1649080,
++  "title": "Two Point Campus",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1649080/header.jpg",
++  "genres": [
++   "Симулятор",
++   "Стратегия"
++  ]
++ },
++ {
++  "appid": 70310,
++  "title": "VVVVVV Demo",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/70310/header.jpg",
++  "genres": [
++   "Платформер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 609110,
++  "title": "Blazing Chrome",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/609110/header.jpg",
++  "genres": [
++   "Экшен",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 985890,
++  "title": "Streets of Rage 4",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/985890/header.jpg",
++  "genres": [
++   "Экшен",
++   "Кооператив"
++  ]
++ },
++ {
++  "appid": 1920480,
++  "title": "River City Girls 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1920480/header.jpg",
++  "genres": [
++   "Экшен",
++   "Платформер"
++  ]
++ },
++ {
++  "appid": 250760,
++  "title": "Shovel Knight: Treasure Trove",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/250760/header.jpg",
++  "genres": [
++   "Платформер",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 283640,
++  "title": "Salt and Sanctuary",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/283640/header.jpg",
++  "genres": [
++   "Метроидвания",
++   "Соулслайк"
++  ]
++ },
++ {
++  "appid": 1123770,
++  "title": "Curse of the Dead Gods",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1123770/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1869780,
++  "title": "UnderMine 2",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1869780/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Приключение"
++  ]
++ },
++ {
++  "appid": 1282730,
++  "title": "Loop Hero",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1282730/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 2383170,
++  "title": "Wildfrost Soundtrack",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2383170/header.jpg",
++  "genres": [
++   "Карточная",
++   "Рогалик"
++  ]
++ },
++ {
++  "appid": 601840,
++  "title": "Griftlands",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/601840/header.jpg",
++  "genres": [
++   "Карточная",
++   "RPG"
++  ]
++ },
++ {
++  "appid": 1966900,
++  "title": "20 Minutes Till Dawn",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1966900/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Шутер"
++  ]
++ },
++ {
++  "appid": 1942280,
++  "title": "Brotato",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1942280/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 2218750,
++  "title": "Halls of Torment",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/2218750/header.jpg",
++  "genres": [
++   "Рогалик",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 1222680,
++  "title": "Need for Speed™ Heat",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1222680/header.jpg",
++  "genres": [
++   "Гонки"
++  ]
++ },
++ {
++  "appid": 690790,
++  "title": "DiRT Rally 2.0",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/690790/header.jpg",
++  "genres": [
++   "Гонки",
++   "Симулятор"
++  ]
++ },
++ {
++  "appid": 1238080,
++  "title": "Burnout™ Paradise Remastered",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1238080/header.jpg",
++  "genres": [
++   "Гонки",
++   "Экшен"
++  ]
++ },
++ {
++  "appid": 635260,
++  "title": "CarX Drift Racing Online",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/635260/header.jpg",
++  "genres": [
++   "Гонки",
++   "Онлайн"
++  ]
++ },
++ {
++  "appid": 383980,
++  "title": "Rivals of Aether",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/383980/header.jpg",
++  "genres": [
++   "Файтинг",
++   "Инди"
++  ]
++ },
++ {
++  "appid": 245170,
++  "title": "Skullgirls 2nd Encore",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/245170/header.jpg",
++  "genres": [
++   "Файтинг"
++  ]
++ },
++ {
++  "appid": 1498570,
++  "title": "THE KING OF FIGHTERS XV",
++  "cover": "https://cdn.cloudflare.steamstatic.com/steam/apps/1498570/header.jpg",
++  "genres": [
++   "Файтинг"
++  ]
++ }
++]
+\ No newline at end of file
+diff --git a/src/lib/game-catalog.ts b/src/lib/game-catalog.ts
+new file mode 100644
+index 0000000..5df48eb
+--- /dev/null
++++ b/src/lib/game-catalog.ts
+@@ -0,0 +1,112 @@
++"use client";
++
++import catalogJson from "@/data/game-catalog.json";
++
++/** Игра каталога для опроса. */
++export interface CatalogGame {
++  appid: number;
++  title: string;
++  cover: string | null;
++  genres: string[];
++}
++
++export type CatalogSource = "static" | "dynamic";
++
++interface RawCatalogGame {
++  appid: number;
++  title: string;
++  cover: string;
++  genres: string[];
++}
++
++const STATIC_GAMES: CatalogGame[] = (
++  catalogJson as unknown as RawCatalogGame[]
++)
++  .filter(
++    (g) =>
++      Number.isInteger(g.appid) &&
++      g.appid > 0 &&
++      typeof g.title === "string" &&
++      g.title.trim() !== ""
++  )
++  .map((g) => ({
++    appid: g.appid,
++    title: g.title,
++    cover: g.cover.startsWith("https://") ? g.cover : null,
++    genres: Array.isArray(g.genres) ? g.genres.filter((x) => typeof x === "string") : [],
++  }));
++
++export function staticCatalog(): CatalogGame[] {
++  return STATIC_GAMES;
++}
++
++function coverForApp(appid: number): string {
++  return `https://cdn.cloudflare.steamstatic.com/steam/apps/${appid}/header.jpg`;
++}
++
++let dynamicPromise: Promise<CatalogGame[]> | null = null;
++
++/**
++ * Динамический каталог: живой список из Steam через серверный роут
++ * /api/games/popular. Доступен в серверном режиме (bun run dev / self-host);
++ * на статическом GitHub Pages роута нет — запрос упадёт с ошибкой.
++ */
++export function fetchDynamicCatalog(): Promise<CatalogGame[]> {
++  dynamicPromise ??= fetch("/api/games/popular")
++    .then((response) => {
++      if (!response.ok) {
++        throw new Error(`Сервер каталога ответил ${response.status}`);
++      }
++      return response.json() as Promise<{ results?: unknown }>;
++    })
++    .then((payload) => {
++      const raw = Array.isArray(payload.results) ? payload.results : [];
++      const games: CatalogGame[] = [];
++      const seen = new Set<number>();
++      for (const item of raw) {
++        if (typeof item !== "object" || item === null) continue;
++        const rec = item as Record<string, unknown>;
++        const appid = Number(rec.appid);
++        const title = typeof rec.name === "string" ? rec.name.trim() : "";
++        if (!Number.isInteger(appid) || appid <= 0 || !title || seen.has(appid)) continue;
++        seen.add(appid);
++        games.push({
++          appid,
++          title,
++          cover: coverForApp(appid),
++          genres: Array.isArray(rec.genres)
++            ? rec.genres.filter((x): x is string => typeof x === "string")
++            : [],
++        });
++      }
++      if (games.length === 0) {
++        throw new Error("Сервер вернул пустой каталог");
++      }
++      return games;
++    })
++    .catch((err) => {
++      dynamicPromise = null;
++      throw err;
++    });
++  return dynamicPromise;
++}
++
++export interface LoadedCatalog {
++  games: CatalogGame[];
++  source: CatalogSource;
++  /** true — просили динамический, но он недоступен и откатились на статический */
++  degraded: boolean;
++}
++
++/** Загружает каталог выбранного типа с честным откатом на встроенный. */
++export async function loadCatalog(source: CatalogSource): Promise<LoadedCatalog> {
++  if (source === "dynamic") {
++    try {
++      const games = await fetchDynamicCatalog();
++      return { games, source: "dynamic", degraded: false };
++    } catch {
++      return { games: staticCatalog(), source: "static", degraded: true };
++    }
++  }
++  return { games: staticCatalog(), source: "static", degraded: false };
++}
+diff --git a/src/lib/gaming-diary-export.ts b/src/lib/gaming-diary-export.ts
+new file mode 100644
+index 0000000..f401c85
+--- /dev/null
++++ b/src/lib/gaming-diary-export.ts
+@@ -0,0 +1,26 @@
++"use client";
++
++import type { GameEntry } from "./gaming-diary-types";
++
++/** Сборка JSON для экспорта: массив записей, совместимый с модулем импорта. */
++export function buildExportJson(entries: GameEntry[]): string {
++  return JSON.stringify(entries, null, 2);
++}
++
++export function exportFileName(prefix = "game-journal"): string {
++  return `${prefix}-${new Date().toISOString().slice(0, 10)}.json`;
++}
++
++/** Скачивает JSON как файл (только в браузере). */
++export function downloadJsonFile(filename: string, json: string): void {
++  if (typeof document === "undefined") return;
++  const blob = new Blob([json], { type: "application/json;charset=utf-8" });
++  const url = URL.createObjectURL(blob);
++  const link = document.createElement("a");
++  link.href = url;
++  link.download = filename;
++  document.body.appendChild(link);
++  link.click();
++  link.remove();
++  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
++}
+diff --git a/src/lib/gaming-diary-import.ts b/src/lib/gaming-diary-import.ts
+new file mode 100644
+index 0000000..a44142f
+--- /dev/null
++++ b/src/lib/gaming-diary-import.ts
+@@ -0,0 +1,218 @@
++"use client";
++
++import type { GameEntry, GamePlatform, PlayStatus } from "./gaming-diary-types";
++import {
++  normalizeEntry,
++  PLATFORMS,
++  STATUSES,
++} from "./gaming-diary";
++
++/**
++ * Модуль импорта JSON-файла со списком игр.
++ *
++ * Ожидаемый формат — массив записей дневника:
++ * [
++ *   {
++ *     "title": "Ведьмак 3",
++ *     "status": "completed",
++ *     "platform": "pc",
++ *     "hours": 128,
++ *     "date": "2026-12-19T18:30:00.000Z",
++ *     "scores": { "gameplay": 10, "story": 10, ... },
++ *     "review": "...",
++ *     "pros": ["..."],
++ *     "cons": ["..."],
++ *     "tags": ["rpg"],
++ *     "favorite": true,
++ *     "cover": "https://...",
++ *     "description": "..."
++ *   }
++ * ]
++ *
++ * Также поддерживаются:
++ *  - объект-обёртка: { "games": [...] } / { "entries": [...] } / { "items": [...] }
++ *  - одиночная запись (не массив) — оборачивается в список
++ *  - "name" вместо "title"
++ *  - общий балл "score"/"rating" вместо детальных "scores" (копируется во все критерии)
++ *  - статус и платформа русскими словами: "пройдена", "пк", "switch" и т.п.
++ *  - id отсутствует — генерируется автоматически
++ *  - date числом (timestamp) — конвертируется в ISO-строку
++ */
++
++export interface ImportParseResult {
++  entries: GameEntry[];
++  invalidCount: number;
++  totalCount: number;
++}
++
++function isRecord(value: unknown): value is Record<string, unknown> {
++  return typeof value === "object" && value !== null && !Array.isArray(value);
++}
++
++const STATUS_ALIASES: Record<string, PlayStatus> = {
++  completed: "completed",
++  "пройдена": "completed",
++  "пройдено": "completed",
++  "завершена": "completed",
++  playing: "playing",
++  "играю": "playing",
++  "в процессе": "playing",
++  dropped: "dropped",
++  "брошена": "dropped",
++  "заброшена": "dropped",
++  planned: "planned",
++  "в планах": "planned",
++  "планирую": "planned",
++  backlog: "planned",
++};
++
++const PLATFORM_ALIASES: Record<string, GamePlatform> = {
++  pc: "pc",
++  "пк": "pc",
++  "компьютер": "pc",
++  "steam": "pc",
++  playstation: "playstation",
++  ps: "playstation",
++  ps4: "playstation",
++  ps5: "playstation",
++  "соня": "playstation",
++  xbox: "xbox",
++  "иксбокс": "xbox",
++  nintendo: "nintendo",
++  switch: "nintendo",
++  "свич": "nintendo",
++  mobile: "mobile",
++  "мобильное": "mobile",
++  android: "mobile",
++  ios: "mobile",
++  other: "other",
++  "другое": "other",
++};
++
++function generateId(): string {
++  return `e${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
++}
++
++/** Приводит произвольную запись из JSON к виду, который понимает normalizeEntry. */
++function coerceRawRecord(input: unknown): Record<string, unknown> | null {
++  if (!isRecord(input)) return null;
++  const raw: Record<string, unknown> = { ...input };
++
++  if (typeof raw.title !== "string" && typeof raw.name === "string") {
++    raw.title = raw.name;
++  }
++
++  if (typeof raw.id !== "string" || raw.id.trim() === "") {
++    raw.id = generateId();
++  }
++
++  // Русские/разговорные значения статуса и платформы → внутренние enum'ы
++  if (typeof raw.status === "string") {
++    raw.status = STATUS_ALIASES[raw.status.trim().toLowerCase()] ?? raw.status;
++  }
++  if (typeof raw.platform === "string") {
++    raw.platform =
++      PLATFORM_ALIASES[raw.platform.trim().toLowerCase()] ?? raw.platform;
++  }
++
++  // Числовой timestamp → ISO-строка
++  if (typeof raw.date === "number" && Number.isFinite(raw.date)) {
++    raw.date = new Date(raw.date).toISOString();
++  }
++
++  // Общий балл без детальных критериев → одинаковые значения по всем критериям
++  const hasScores = isRecord(raw.scores);
++  if (!hasScores) {
++    const overall = Number(raw.score ?? raw.rating);
++    if (Number.isFinite(overall) && overall >= 0 && overall <= 10) {
++      raw.scores = {
++        gameplay: overall,
++        story: overall,
++        graphics: overall,
++        sound: overall,
++        atmosphere: overall,
++        replay: overall,
++      };
++    }
++  }
++  delete raw.score;
++  delete raw.rating;
++
++  return raw;
++}
++
++/** Достаёт список записей из распарсенного JSON любой из поддерживаемых форм. */
++function extractList(data: unknown): { list: unknown[]; single: boolean } {
++  if (Array.isArray(data)) return { list: data, single: false };
++  if (isRecord(data)) {
++    for (const key of ["games", "entries", "items", "list", "diary"]) {
++      if (Array.isArray(data[key])) return { list: data[key], single: false };
++    }
++    // одиночная запись
++    return { list: [data], single: true };
++  }
++  return { list: [], single: false };
++}
++
++/**
++ * Разбирает текст JSON-файла в валидные записи дневника.
++ * Бросает Error с понятным сообщением, если файл вообще не подходит.
++ */
++export function parseImportedGames(text: string): ImportParseResult {
++  const trimmed = text.trim();
++  if (trimmed === "") {
++    throw new Error("Файл пуст — нечего импортировать.");
++  }
++
++  let data: unknown;
++  try {
++    data = JSON.parse(trimmed);
++  } catch (err) {
++    const message = err instanceof Error ? err.message : String(err);
++    throw new Error(`Не удалось разобрать JSON: ${message}`);
++  }
++
++  const { list, single } = extractList(data);
++  if (list.length === 0) {
++    throw new Error(
++      "В файле нет списка игр. Ожидается массив записей или объект с полем games / entries / items."
++    );
++  }
++
++  const seenIds = new Set<string>();
++  const entries: GameEntry[] = [];
++  let invalidCount = 0;
++
++  for (const item of list) {
++    const coerced = coerceRawRecord(item);
++    const entry = coerced ? normalizeEntry(coerced) : null;
++    if (!entry || seenIds.has(entry.id)) {
++      invalidCount += 1;
++      continue;
++    }
++    seenIds.add(entry.id);
++    entries.push(entry);
++  }
++
++  if (entries.length === 0) {
++    if (single) {
++      throw new Error(
++        "Файл не похож на запись дневника: не найдено название игры (поля title / name)."
++      );
++    }
++    throw new Error(
++      `Не удалось распознать ни одной корректной записи из ${list.length}. ` +
++        "У каждой записи должно быть непустое поле title."
++    );
++  }
++
++  return { entries, invalidCount, totalCount: list.length };
++}
++
++export function platformLabel(value: GamePlatform): string {
++  return PLATFORMS.find((p) => p.value === value)?.label ?? value;
++}
++
++export function statusLabel(value: PlayStatus): string {
++  return STATUSES.find((s) => s.value === value)?.label ?? value;
++}
+diff --git a/src/lib/gaming-diary.ts b/src/lib/gaming-diary.ts
+index 22a95d0..9c724b9 100644
+--- a/src/lib/gaming-diary.ts
++++ b/src/lib/gaming-diary.ts
+@@ -57,7 +57,7 @@ export function averageScore(entry: GameEntry): number {
+   return values.reduce((sum, v) => sum + v, 0) / values.length;
+ }
+ 
+-function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
++export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
+   if (typeof raw.id !== "string") return null;
+   if (typeof raw.title !== "string" || raw.title.trim() === "") return null;
+   const status = STATUSES.find((s) => s.value === raw.status)?.value ?? "playing";
+@@ -204,6 +204,32 @@ export function addEntry(entry: GameEntry): void {
+   commit([entry, ...currentEntries()]);
+ }
+ 
++export type ImportMode = "merge" | "replace";
++
++export interface ImportApplyResult {
++  added: number;
++  skipped: number;
++}
++
++/**
++ * Применяет импортированный список игр к дневнику.
++ * mode "merge" — добавить новые записи (по совпадению id дубликаты пропускаются);
++ * mode "replace" — полностью заменить содержимое дневника.
++ */
++export function importEntries(
++  imported: GameEntry[],
++  mode: ImportMode
++): ImportApplyResult {
++  if (mode === "replace") {
++    commit(imported);
++    return { added: imported.length, skipped: 0 };
++  }
++  const existingIds = new Set(currentEntries().map((e) => e.id));
++  const fresh = imported.filter((e) => !existingIds.has(e.id));
++  commit([...fresh, ...currentEntries()]);
++  return { added: fresh.length, skipped: imported.length - fresh.length };
++}
++
+ export function updateEntry(entry: GameEntry): void {
+   commit(currentEntries().map((e) => (e.id === entry.id ? entry : e)));
+ }
+diff --git a/src/lib/gaming-survey.ts b/src/lib/gaming-survey.ts
+new file mode 100644
+index 0000000..247f2f0
+--- /dev/null
++++ b/src/lib/gaming-survey.ts
+@@ -0,0 +1,244 @@
++"use client";
++
++import type { GameEntry, GamePlatform } from "./gaming-diary-types";
++import {
++  PLATFORMS,
++  normalizeEntry,
++} from "./gaming-diary";
++import type { CatalogSource, CatalogGame } from "./game-catalog";
++
++/**
++ * Опрос «сформируй вкус»: приложение предлагает популярные игры по одной,
++ * пользователь быстро реагирует, а на выходе собирается JSON-список записей
++ * дневника (совместим с модулем импорта).
++ */
++
++export type SurveyReaction = "favorite" | "liked" | "meh" | "dropped";
++
++export const REACTIONS: {
++  value: SurveyReaction;
++  label: string;
++  presetScore: number;
++  presetStatus: GameEntry["status"];
++}[] = [
++  { value: "favorite", label: "Любимая", presetScore: 10, presetStatus: "completed" },
++  { value: "liked", label: "Понравилось", presetScore: 8, presetStatus: "completed" },
++  { value: "meh", label: "Так себе", presetScore: 6, presetStatus: "playing" },
++  { value: "dropped", label: "Бросил", presetScore: 4, presetStatus: "dropped" },
++];
++
++export interface SurveyAnswer {
++  appid: number;
++  title: string;
++  cover: string | null;
++  genres: string[];
++  reaction: SurveyReaction;
++  status: GameEntry["status"];
++  hours: number;
++  score: number;
++  answeredAt: string;
++}
++
++export interface SurveyState {
++  platform: GamePlatform;
++  source: CatalogSource;
++  answers: SurveyAnswer[];
++  /** appid игр, которые пролистали («не играл» / пропустил) */
++  skipped: number[];
++}
++
++export const SURVEY_STORAGE_KEY = "gaming-survey:v1";
++
++export function emptySurveyState(
++  platform: GamePlatform = "pc",
++  source: CatalogSource = "static"
++): SurveyState {
++  return { platform, source, answers: [], skipped: [] };
++}
++
++function isRecord(value: unknown): value is Record<string, unknown> {
++  return typeof value === "object" && value !== null && !Array.isArray(value);
++}
++
++export function loadSurveyState(): SurveyState | null {
++  if (typeof window === "undefined") return null;
++  try {
++    const raw = window.localStorage.getItem(SURVEY_STORAGE_KEY);
++    if (!raw) return null;
++    const parsed: unknown = JSON.parse(raw);
++    if (!isRecord(parsed)) return null;
++    const platform =
++      PLATFORMS.find((p) => p.value === parsed.platform)?.value ?? "pc";
++    const source: CatalogSource = parsed.source === "dynamic" ? "dynamic" : "static";
++    const answers: SurveyAnswer[] = [];
++    if (Array.isArray(parsed.answers)) {
++      for (const item of parsed.answers) {
++        if (!isRecord(item)) continue;
++        const appid = Number(item.appid);
++        const title = typeof item.title === "string" ? item.title : "";
++        const reaction = REACTIONS.find((r) => r.value === item.reaction)?.value;
++        if (!Number.isInteger(appid) || appid <= 0 || !title || !reaction) continue;
++        const score = Number(item.score);
++        const hours = Number(item.hours);
++        answers.push({
++          appid,
++          title,
++          cover: typeof item.cover === "string" && item.cover.startsWith("https://") ? item.cover : null,
++          genres: Array.isArray(item.genres)
++            ? item.genres.filter((x): x is string => typeof x === "string")
++            : [],
++          reaction,
++          status: typeof item.status === "string" && ["completed", "playing", "dropped", "planned"].includes(item.status)
++            ? (item.status as GameEntry["status"])
++            : "completed",
++          hours: Number.isFinite(hours) && hours > 0 ? hours : 0,
++          score: Number.isFinite(score) ? Math.min(10, Math.max(1, score)) : 5,
++          answeredAt: typeof item.answeredAt === "string" ? item.answeredAt : new Date().toISOString(),
++        });
++      }
++    }
++    const skipped = Array.isArray(parsed.skipped)
++      ? parsed.skipped.filter((x): x is number => Number.isInteger(x) && x > 0)
++      : [];
++    return { platform, source, answers, skipped };
++  } catch {
++    return null;
++  }
++}
++
++export function saveSurveyState(state: SurveyState): void {
++  if (typeof window === "undefined") return;
++  try {
++    window.localStorage.setItem(SURVEY_STORAGE_KEY, JSON.stringify(state));
++  } catch {
++    // переполнение/блокировка localStorage — опрос продолжается без сохранения
++  }
++}
++
++export function resetSurveyState(): void {
++  if (typeof window === "undefined") return;
++  try {
++    window.localStorage.removeItem(SURVEY_STORAGE_KEY);
++  } catch {
++    // ignore
++  }
++}
++
++/** Ответ опроса → запись дневника. */
++export function answerToEntry(answer: SurveyAnswer, platform: GamePlatform): GameEntry {
++  return normalizeEntry({
++    id: `steam-${answer.appid}`,
++    title: answer.title,
++    status: answer.status,
++    platform,
++    hours: answer.hours,
++    date: answer.answeredAt,
++    scores: {
++      gameplay: answer.score,
++      story: answer.score,
++      graphics: answer.score,
++      sound: answer.score,
++      atmosphere: answer.score,
++      replay: answer.score,
++    },
++    review: "",
++    pros: [],
++    cons: [],
++    tags: answer.genres.slice(0, 8),
++    favorite: answer.reaction === "favorite",
++    cover: answer.cover,
++    description: null,
++  }) as GameEntry;
++}
++
++/** Все ответы → JSON-список для экспорта (формат совпадает с импортом). */
++export function buildSurveyEntries(state: SurveyState): GameEntry[] {
++  return state.answers.map((answer) => answerToEntry(answer, state.platform));
++}
++
++export interface TasteProfile {
++  topGenres: { genre: string; weight: number }[];
++  ratedCount: number;
++  skippedCount: number;
++  avgScore: number;
++  favoriteCount: number;
++  droppedCount: number;
++}
++
++/**
++ * Профиль вкуса: жанры, которые респондент высоко оценивает,
++ * с центрированным весом (score − 5). «Бросил» дополнительно штрафует жанр.
++ */
++export function computeTasteProfile(state: SurveyState): TasteProfile {
++  const weights = new Map<string, number>();
++  for (const answer of state.answers) {
++    for (const genre of answer.genres) {
++      const base = answer.reaction === "dropped" ? -3 : answer.score - 5;
++      weights.set(genre, (weights.get(genre) ?? 0) + base);
++    }
++  }
++  const topGenres = [...weights.entries()]
++    .filter(([, weight]) => weight > 0)
++    .sort((a, b) => b[1] - a[1])
++    .slice(0, 3)
++    .map(([genre, weight]) => ({ genre, weight: Math.round(weight * 10) / 10 }));
++
++  const scores = state.answers.map((a) => a.score);
++  return {
++    topGenres,
++    ratedCount: state.answers.length,
++    skippedCount: state.skipped.length,
++    avgScore:
++      scores.length > 0
++        ? Math.round((scores.reduce((s, v) => s + v, 0) / scores.length) * 10) / 10
++        : 0,
++    favoriteCount: state.answers.filter((a) => a.reaction === "favorite").length,
++    droppedCount: state.answers.filter((a) => a.reaction === "dropped").length,
++  };
++}
++
++/**
++ * Следующая игра: приоритет жанрам, которые нравятся респонденту,
++ * с учётом исходной популярности (позиции в каталоге) и лёгкой случайности.
++ */
++export function pickNextGame(
++  catalog: CatalogGame[],
++  state: SurveyState
++): CatalogGame | null {
++  const answeredIds = new Set(state.answers.map((a) => a.appid));
++  const candidates = catalog.filter(
++    (game) => !answeredIds.has(game.appid) && !state.skipped.includes(game.appid)
++  );
++  if (candidates.length === 0) return null;
++
++  const taste = new Map<string, number>();
++  for (const answer of state.answers) {
++    for (const genre of answer.genres) {
++      const base = answer.reaction === "dropped" ? -3 : answer.score - 5;
++      taste.set(genre, (taste.get(genre) ?? 0) + base);
++    }
++  }
++  const hasTaste = [...taste.values()].some((w) => w > 0);
++  const rank = new Map(catalog.map((game, index) => [game.appid, index]));
++
++  let best: CatalogGame | null = null;
++  let bestScore = -Infinity;
++  for (const game of candidates) {
++    const genreScore = game.genres.reduce((sum, g) => sum + (taste.get(g) ?? 0), 0);
++    const position = rank.get(game.appid) ?? Number.MAX_SAFE_INTEGER;
++    // Порядок в каталоге — грубая мера популярности: топ выдаётся раньше
++    const popularity = position < 40 ? 1.5 : position < 120 ? 0.5 : 0;
++    const jitter = hasTaste ? Math.random() * 0.4 : Math.random() * 1.5;
++    const total = genreScore + popularity + jitter;
++    if (total > bestScore) {
++      bestScore = total;
++      best = game;
++    }
++  }
++  return best;
++}
++
++export function reactionPreset(reaction: SurveyReaction): { score: number; status: GameEntry["status"] } {
++  const found = REACTIONS.find((r) => r.value === reaction);
++  return { score: found?.presetScore ?? 5, status: found?.presetStatus ?? "completed" };
++}

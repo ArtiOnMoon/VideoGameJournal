@@ -31,6 +31,10 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Серверные API-роуты несовместимы с output:export — удаляем перед сборкой
+      - name: Remove server-only API routes
+        run: rm -rf src/app/api
+
       - name: Build static export
         run: bun run build
         env:
