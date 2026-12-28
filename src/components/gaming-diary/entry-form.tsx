@@ -30,6 +30,7 @@ import {
 import type {
   GameEntry,
   GamePlatform,
+  GameVideo,
   PcRequirements,
   PlayStatus,
 } from "@/lib/gaming-diary-types";
@@ -58,6 +59,8 @@ export interface EntryFormValues {
   steamAppId: number | null;
   languages: string[];
   pcRequirements: PcRequirements | null;
+  screenshots: string[];
+  videos: GameVideo[];
 }
 
 export function entryToForm(entry: GameEntry): EntryFormValues {
@@ -78,6 +81,8 @@ export function entryToForm(entry: GameEntry): EntryFormValues {
     steamAppId: entry.steamAppId,
     languages: entry.languages,
     pcRequirements: entry.pcRequirements,
+    screenshots: entry.screenshots,
+    videos: entry.videos,
   };
 }
 
@@ -104,6 +109,8 @@ export function formToEntry(
     steamAppId: values.steamAppId,
     languages: values.languages,
     pcRequirements: values.pcRequirements,
+    screenshots: values.screenshots,
+    videos: values.videos,
   };
 }
 
@@ -568,6 +575,8 @@ export function EntryForm({
             description: null,
             languages: [],
             pcRequirements: null,
+            screenshots: [],
+            videos: [],
             tags: mergeTags(values.tags, known?.genres ?? []),
           });
         }}
@@ -593,6 +602,12 @@ export function EntryForm({
                 ? details.languages
                 : values.languages,
             pcRequirements: details.pcRequirements ?? values.pcRequirements,
+            screenshots:
+              details.screenshots.length > 0
+                ? details.screenshots
+                : values.screenshots,
+            videos:
+              details.videos.length > 0 ? details.videos : values.videos,
             tags: mergeTags(values.tags, details.genres),
           });
         }}
@@ -603,6 +618,8 @@ export function EntryForm({
             steamAppId: null,
             languages: [],
             pcRequirements: null,
+            screenshots: [],
+            videos: [],
           })
         }
       />

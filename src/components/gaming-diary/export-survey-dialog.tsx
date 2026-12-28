@@ -33,12 +33,13 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { GameCover } from "@/components/game-cover";
 import { toast } from "sonner";
 
+import { loadCatalog, staticCatalog } from "@/lib/game-catalog";
 import {
-  loadCatalog,
-  staticCatalog,
-  type CatalogGame,
-  type CatalogSource,
-} from "@/lib/game-catalog";
+  selectionFromCatalog,
+  selectionFromSwitch,
+  type SelectionGame,
+} from "@/lib/game-selection";
+import { switchCatalog } from "@/lib/switch-library";
 import {
   REACTIONS,
   buildSurveyEntries,
@@ -50,11 +51,16 @@ import {
   resetSurveyState,
   saveSurveyState,
   type SurveyReaction,
+  type SurveySource,
   type SurveyState,
 } from "@/lib/gaming-survey";
 import { PLATFORMS, formatHours } from "@/lib/gaming-diary";
 import { exportFileName, downloadJsonFile } from "@/lib/gaming-diary-export";
-import type { GameEntry, PlayStatus } from "@/lib/gaming-diary-types";
+import type {
+  GameEntry,
+  GamePlatform,
+  PlayStatus,
+} from "@/lib/gaming-diary-types";
 
 import { cn } from "@/lib/utils";
 
@@ -127,9 +133,11 @@ export function ExportSurveyDialog({
     () => loadSurveyState() ?? emptySurveyState()
   );
   const hasSaved = state.answers.length > 0 || state.skipped.length > 0;
-  const [catalog, setCatalog] = useState<CatalogGame[]>(staticCatalog());
+  const [catalog, setCatalog] = useState<SelectionGame[]>(() =>
+    selectionFromCatalog(staticCatalog())
+  );
   const [loadingCatalog, setLoadingCatalog] = useState(false);
-  const [current, setCurrent] = useState<CatalogGame | null>(null);
+  const [current, setCurrent] = useState<SelectionGame | null>(null);
   const [reaction, setReaction] = useState<SurveyReaction | null>(null);
   const [score, setScore] = useState(8);
   const [status, setStatus] = useState<PlayStatus>("completed");
@@ -147,20 +155,32 @@ export function ExportSurveyDialog({
   };
 
   const startSurvey = useCallback(
-    async (source: CatalogSource, restored: SurveyState | null) => {
+    async (
+      source: SurveySource,
+      restored: SurveyState | null,
+      platform: GamePlatform
+    ) => {
       setLoadingCatalog(true);
-      const loaded = await loadCatalog(source);
-      setLoadingCatalog(false);
-      setCatalog(loaded.games);
-      if (loaded.degraded) {
-        toast.warning(
-          "Динамический каталог недоступен (нужен серверный режим) — использую встроенный"
-        );
+      let games: SelectionGame[];
+      let loadedSource: SurveySource = source;
+      if (source === "switch") {
+        games = selectionFromSwitch(switchCatalog());
+      } else {
+        const loaded = await loadCatalog(source);
+        games = selectionFromCatalog(loaded.games);
+        loadedSource = loaded.source;
+        if (loaded.degraded) {
+          toast.warning(
+            "Динамический каталог недоступен (нужен серверный режим) — использую встроенный"
+          );
+        }
       }
-      const base = restored ?? emptySurveyState();
-      const nextState: SurveyState = { ...base, source: loaded.source };
+      setLoadingCatalog(false);
+      setCatalog(games);
+      const base = restored ?? emptySurveyState(platform, source);
+      const nextState: SurveyState = { ...base, source: loadedSource };
       setState(nextState);
-      const nextGame = pickNextGame(loaded.games, nextState);
+      const nextGame = pickNextGame(games, nextState);
       if (!nextGame) {
         setPhase("done");
         return;
@@ -174,12 +194,14 @@ export function ExportSurveyDialog({
   );
 
   const answer = useCallback(
-    (game: CatalogGame, reactionValue: SurveyReaction) => {
+    (game: SelectionGame, reactionValue: SurveyReaction) => {
       const next: SurveyState = {
         ...state,
         answers: [
           {
-            appid: game.appid,
+            key: game.key,
+            appid: game.steamAppId,
+            switchId: game.switchId,
             title: game.title,
             cover: game.cover,
             genres: game.genres,
@@ -208,10 +230,10 @@ export function ExportSurveyDialog({
   );
 
   const skip = useCallback(
-    (game: CatalogGame) => {
+    (game: SelectionGame) => {
       const next: SurveyState = {
         ...state,
-        skipped: [game.appid, ...state.skipped],
+        skipped: [game.key, ...state.skipped],
       };
       setState(next);
       saveSurveyState(next);
@@ -299,7 +321,17 @@ export function ExportSurveyDialog({
                     <Chip
                       key={p.value}
                       active={state.platform === p.value}
-                      onClick={() => setState((s) => ({ ...s, platform: p.value }))}
+                      onClick={() =>
+                        setState((s) => ({
+                          ...s,
+                          platform: p.value,
+                          ...(p.value === "nintendo"
+                            ? { source: "switch" as const }
+                            : s.source === "switch"
+                              ? { source: "static" as const }
+                              : {}),
+                        }))
+                      }
                     >
                       {p.label}
                     </Chip>
@@ -312,7 +344,13 @@ export function ExportSurveyDialog({
                 <RadioGroup
                   value={state.source}
                   onValueChange={(value) =>
-                    setState((s) => ({ ...s, source: value as CatalogSource }))
+                    setState((s) => ({
+                      ...s,
+                      source: value as SurveySource,
+                      ...(value === "switch"
+                        ? { platform: "nintendo" as const }
+                        : {}),
+                    }))
                   }
                   className="gap-3"
                 >
@@ -339,6 +377,18 @@ export function ExportSurveyDialog({
                       </p>
                     </div>
                   </div>
+                  <div className="flex items-start gap-2">
+                    <RadioGroupItem value="switch" id="catalog-switch" className="mt-1" />
+                    <div>
+                      <Label htmlFor="catalog-switch">
+                        Библиотека Nintendo Switch ({switchCatalog().length} игр)
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Эксклюзивы и популярные игры Switch с обложками,
+                        скриншотами и трейлерами Nintendo.
+                      </p>
+                    </div>
+                  </div>
                 </RadioGroup>
               </div>
             </div>
@@ -347,14 +397,18 @@ export function ExportSurveyDialog({
               {hasSaved && (
                 <Button
                   variant="outline"
-                  onClick={() => startSurvey(state.source, state)}
+                  onClick={() =>
+                    startSurvey(state.source, state, state.platform)
+                  }
                   disabled={loadingCatalog}
                 >
                   Продолжить ({state.answers.length} ответов)
                 </Button>
               )}
               <Button
-                onClick={() => startSurvey(state.source, null)}
+                onClick={() =>
+                  startSurvey(state.source, null, state.platform)
+                }
                 disabled={loadingCatalog}
               >
                 {loadingCatalog ? "Загружаю каталог…" : "Начать опрос"}
@@ -375,7 +429,9 @@ export function ExportSurveyDialog({
                   Каталог:{" "}
                   {state.source === "dynamic"
                     ? "динамический (Steam)"
-                    : `статический (${totalCatalog})`}
+                    : state.source === "switch"
+                      ? `библиотека Switch (${totalCatalog})`
+                      : `статический (${totalCatalog})`}
                 </span>
                 <Button variant="ghost" size="sm" className="h-7 px-2 text-xs" onClick={finish}>
                   Завершить и получить JSON
@@ -386,9 +442,9 @@ export function ExportSurveyDialog({
             <Progress value={progressPercent} className="h-1.5" />
 
             <div className="flex flex-col gap-4 sm:flex-row">
-              {current.cover && (
+              {(current.cover || current.steamAppId) && (
                 <GameCover
-                  appId={current.appid}
+                  appId={current.steamAppId}
                   src={current.cover}
                   title={current.title}
                   quality="capsule"
@@ -543,7 +599,7 @@ export function ExportSurveyDialog({
 
                 <ul className="max-h-40 space-y-1 overflow-y-auto rounded-xl border p-3 text-sm">
                   {[...state.answers].reverse().map((a) => (
-                    <li key={a.appid} className="space-y-0.5">
+                    <li key={a.key} className="space-y-0.5">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="min-w-0 flex-1 truncate">{a.title}</span>
                         <span className="shrink-0 text-muted-foreground">

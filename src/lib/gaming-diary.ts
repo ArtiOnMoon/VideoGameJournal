@@ -7,6 +7,7 @@ export type {
   GameEntry,
   GamePlatform,
   GameStats,
+  GameVideo,
   PcRequirementSpec,
   PcRequirements,
   PlayStatus,
@@ -15,6 +16,7 @@ export type {
 import type {
   GameEntry,
   GameStats,
+  GameVideo,
   PcRequirementSpec,
   PcRequirements,
 } from "./gaming-diary-types";
@@ -113,6 +115,44 @@ function parseLanguages(raw: unknown): string[] {
   return result;
 }
 
+function parseScreenshots(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== "string") continue;
+    const url = item.trim();
+    if (!url.startsWith("https://") || seen.has(url)) continue;
+    seen.add(url);
+    result.push(url.slice(0, 600));
+    if (result.length >= 12) break;
+  }
+  return result;
+}
+
+function parseVideos(raw: unknown): GameVideo[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const result: GameVideo[] = [];
+  for (const item of raw) {
+    if (!isRecord(item)) continue;
+    const url = typeof item.url === "string" ? item.url.trim() : "";
+    if (!url.startsWith("https://") || seen.has(url)) continue;
+    seen.add(url);
+    const poster =
+      typeof item.poster === "string" && item.poster.startsWith("https://")
+        ? item.poster.slice(0, 600)
+        : null;
+    const name =
+      typeof item.name === "string" && item.name.trim()
+        ? item.name.trim().slice(0, 160)
+        : null;
+    result.push({ url: url.slice(0, 800), poster, name });
+    if (result.length >= 6) break;
+  }
+  return result;
+}
+
 /** Добавляет новые теги к существующим без дублей (регистронезависимо), максимум 8. */
 export function mergeTags(existing: string[], incoming: string[]): string[] {
   const result: string[] = [];
@@ -170,6 +210,8 @@ export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
   }
   const languages = parseLanguages(raw.languages);
   const pcRequirements = parsePcRequirements(raw.pcRequirements);
+  const screenshots = parseScreenshots(raw.screenshots);
+  const videos = parseVideos(raw.videos);
   return {
     id: raw.id,
     title: raw.title.trim().slice(0, 120),
@@ -188,6 +230,8 @@ export function normalizeEntry(raw: Record<string, unknown>): GameEntry | null {
     steamAppId,
     languages,
     pcRequirements,
+    screenshots,
+    videos,
   };
 }
 
@@ -315,6 +359,8 @@ const TEST_ENTRY: GameEntry = {
       notes: "VRAM 8 GB",
     },
   },
+  screenshots: [],
+  videos: [],
 };
 
 export function ensureTestEntry(): void {
@@ -416,6 +462,8 @@ export function newEntry(): GameEntry {
     steamAppId: null,
     languages: [],
     pcRequirements: null,
+    screenshots: [],
+    videos: [],
   };
 }
 

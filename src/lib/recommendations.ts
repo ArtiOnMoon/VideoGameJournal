@@ -3,9 +3,10 @@
 import type { CatalogGame } from "./game-catalog";
 import { normalizeEntry } from "./gaming-diary";
 import type { GameEntry, PlayStatus } from "./gaming-diary-types";
+import type { SelectionGame } from "./game-selection";
 
 export interface Recommendation {
-  game: CatalogGame;
+  game: SelectionGame;
   reason: string;
   score: number;
 }
@@ -34,7 +35,7 @@ function existingKeys(entries: GameEntry[]): {
  */
 export function buildRecommendations(
   entries: GameEntry[],
-  catalog: CatalogGame[],
+  catalog: SelectionGame[],
   limit = 10
 ): Recommendation[] {
   const weights = new Map<string, number>();
@@ -85,7 +86,8 @@ export function buildRecommendations(
     })
     .filter(
       ({ game }) =>
-        !appIds.has(game.appid) && !titles.has(normalizeTag(game.title))
+        (game.steamAppId === null || !appIds.has(game.steamAppId)) &&
+        !titles.has(normalizeTag(game.title))
     )
     .sort((a, b) => b.score - a.score || a.index - b.index);
 
@@ -100,10 +102,10 @@ export function buildRecommendations(
     picked.push({ game: item.game, reason: item.reason, score: item.score });
   }
   if (picked.length < limit) {
-    const pickedIds = new Set(picked.map((item) => item.game.appid));
+    const pickedIds = new Set(picked.map((item) => item.game.key));
     for (const item of ranked) {
       if (picked.length >= limit) break;
-      if (pickedIds.has(item.game.appid)) continue;
+      if (pickedIds.has(item.game.key)) continue;
       picked.push({ game: item.game, reason: item.reason, score: item.score });
     }
   }
@@ -141,6 +143,8 @@ export function catalogGameToEntry(
     steamAppId: game.appid,
     languages: [],
     pcRequirements: null,
+    screenshots: [],
+    videos: [],
   });
   if (!entry) {
     throw new Error(`Не удалось создать запись для «${game.title}»`);

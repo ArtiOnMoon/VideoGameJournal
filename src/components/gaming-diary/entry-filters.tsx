@@ -220,7 +220,8 @@ export function EntryFilters({
               <Monitor className="h-4 w-4" aria-hidden /> Фильтр по железу ПК
             </Label>
             <p className="text-xs text-muted-foreground">
-              Показывает игры, которые потянет ваш компьютер (по требованиям Steam)
+              Показывает игры, которые потянет ваш компьютер (процессор,
+              видеокарта и ОЗУ по требованиям Steam)
             </p>
           </div>
           <Select
@@ -238,8 +239,8 @@ export function EntryFilters({
           </Select>
         </div>
         {filters.hardware !== "all" && (
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="space-y-1 sm:col-span-2">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="space-y-1">
               <Label htmlFor="pc-gpu" className="text-xs">
                 Видеокарта
               </Label>
@@ -249,6 +250,18 @@ export function EntryFilters({
                 placeholder="Например, RTX 3060"
                 maxLength={80}
                 onChange={(e) => updateProfile({ gpu: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="pc-cpu" className="text-xs">
+                Процессор
+              </Label>
+              <Input
+                id="pc-cpu"
+                value={pcProfile.cpu}
+                placeholder="Например, Ryzen 5 3600"
+                maxLength={80}
+                onChange={(e) => updateProfile({ cpu: e.target.value })}
               />
             </div>
             <div className="space-y-1">
@@ -278,23 +291,6 @@ export function EntryFilters({
                 value={pcProfile.vramGb}
                 onChange={(e) =>
                   updateProfile({ vramGb: Math.max(0, Number(e.target.value) || 0) })
-                }
-              />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="pc-storage" className="text-xs">
-                Свободно на диске, ГБ
-              </Label>
-              <Input
-                id="pc-storage"
-                type="number"
-                min={1}
-                max={100000}
-                value={pcProfile.storageGb}
-                onChange={(e) =>
-                  updateProfile({
-                    storageGb: Math.max(0, Number(e.target.value) || 0),
-                  })
                 }
               />
             </div>

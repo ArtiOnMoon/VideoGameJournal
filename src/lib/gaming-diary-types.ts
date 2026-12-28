@@ -33,6 +33,13 @@ export interface PcRequirements {
   recommended: PcRequirementSpec | null;
 }
 
+/** Видеоролик игры (трейлер из Steam или Nintendo). */
+export interface GameVideo {
+  url: string;
+  poster: string | null;
+  name: string | null;
+}
+
 export interface GameEntry {
   id: string;
   title: string;
@@ -54,6 +61,10 @@ export interface GameEntry {
   languages: string[];
   /** Системные требования ПК из Steam. */
   pcRequirements: PcRequirements | null;
+  /** Скриншоты игры из Steam или Nintendo. */
+  screenshots: string[];
+  /** Трейлеры и видеоролики из Steam или Nintendo. */
+  videos: GameVideo[];
 }
 
 export interface PlatformBar {

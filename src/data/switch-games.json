@@ -2,313 +2,2148 @@
   {
     "id": "zelda-breath-of-the-wild",
     "title": "The Legend of Zelda: Breath of the Wild",
-    "genres": ["Приключения", "Открытый мир", "Экшен"]
+    "genres": [
+      "Приключения",
+      "Открытый мир",
+      "Экшен"
+    ],
+    "slug": "the-legend-of-zelda-breath-of-the-wild-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000000025/7137262b5a64d921e193653f8aa0b722925abc5680380ca0e18a5cfd91697f58",
+    "description": "Forget everything you know about The Legend of Zelda games. Step into a world of discovery, exploration, and adventure in The Legend of Zelda: Breath of the Wild, a boundary-breaking new game in the acclaimed series. Travel across vast fields, through forests, and to mountain peaks as you discover what has become of the kingdom of Hyrule in this stunning Open-Air Adventure. Now on Nintendo Switch, your journey is freer and more open than ever. Take your system anywhere, and adventure as Link any way you like.",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Португальский",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000025/eb82bc845c62948e12a4b7c8c241a22bf6d2acc9cbe7db00898926d861adf0ae",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000025/37559b8fa80cf0708c8dcef23ef4fea9af26d997a7c6f981565bc50eeaa3cc0f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000025/b478fce889ed0237b252978f046884121f6be959f5b4b62e4fc03970bd617647",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000025/68f832d604ad2a85fa3dda00ae5345232fe271e01df40a48bb1fb2ed291f92f4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000025/0375d13a121f32ff06ef96aac1919b138f3ebe13e40cc0b2de7d39237b87fb86",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000025/8f7854a3b7271d364e1e421aced946982235d22b420e1a0cec5296a62d97c225"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000000025/Video/10dfcd015989b9b769c09d8adb093c7e2d07b5a8283c0236c81851984c92b7d7.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000000025/Video/4420705a17446e041e4beaf73ba5d6f8ea0387a9b395921f3dac21f11911a8af.mp4"
+      }
+    ]
   },
   {
     "id": "zelda-tears-of-the-kingdom",
     "title": "The Legend of Zelda: Tears of the Kingdom",
-    "genres": ["Приключения", "Открытый мир", "Экшен"]
+    "genres": [
+      "Приключения",
+      "Открытый мир",
+      "Экшен"
+    ],
+    "slug": "the-legend-of-zelda-tears-of-the-kingdom-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000063714/fb30eab428df3fc993b41c76e20f72e4d76d49734d17d31996b5ab61c414b117",
+    "description": "An epic adventure across the land and skies of Hyrule awaits in The Legend of Zelda™: Tears of the Kingdom for Nintendo Switch™. The adventure is yours to create in a world fueled by your imagination. In this sequel to The Legend of Zelda: Breath of the Wild, you’ll decide your own path through the sprawling landscapes of Hyrule and the mysterious islands floating in the vast skies above. Can you harness the power of Link’s new abilities to fight back against the malevolent forces that threaten the kingdom?",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Португальский",
+      "Китайский (трад.)",
+      "Thai"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063714/ca80e4d9f7ddc2971daea8d9b9144c42dbdf2245c3546f41b94a740067bd42a0",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063714/05b3d8e8c74beaa43a7714c275a7ad06018ed069bd6bd3f923442b9ac16fdc49",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063714/490ccb15d914eabada74b34de895e9061c7917d7f75782bc934a528fb77ea4be",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063714/54e87e1c41d21f32e74c61ad9c18c0a2688800e939d9d5ab97182304b9c37591",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063714/ec907a9568fb27177faf87288e98cee15f4fc4f0ff575ab39b150b3c6efe0350",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063714/1c786a296ab9c1f28ff509723f621311b7525d0c773ae314622b02c03bf27b5b"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000063714/Video/001cea64352df96169da96b648eb8a9d3a3062a9f3bd1ca50f18668b392a54e8.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000063714/Video/6b6aa2c8bbc5dcb2f2637c571dd665913a4a8ed66315123786d4b53be0f96f62.mp4"
+      }
+    ]
   },
   {
     "id": "super-mario-odyssey",
     "title": "Super Mario Odyssey",
-    "genres": ["Платформер", "Приключения"]
+    "genres": [
+      "Платформер",
+      "Приключения"
+    ],
+    "slug": "super-mario-odyssey-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000001130/c42553b4fd0312c31e70ec7468c6c9bccd739f340152925b9600631f2d29f8b5",
+    "description": "Explore incredible places far from the Mushroom Kingdom as you join Mario and his new ally Cappy on a massive, globe-trotting 3D adventure. Use amazing new abilities—like the power to capture and control objects, animals, and enemies—to collect Power Moons so you can power up the Odyssey airship and save Princess Peach from Bowser’s wedding plans! Thanks to heroic, hat-shaped Cappy, Mario’s got new moves that’ll make you rethink his traditional run-and-jump gameplay—like cap jump, cap throw, and capture. Use captured cohorts such as enemies, objects, and animals to progress through the game and uncover loads of hidden collectibles. And if you feel like playing with a friend, just pass them a Joy-Con™ controller! Player 1 controls Mario while Player 2 controls Cappy. This sandbox-style 3D Mario adventure—the first since 1996’s beloved Super Mario 64™ and 2002’s Nintendo GameCube™ classic Super Mario Sunshine™—is packed with secrets and surprises, plus exciting new kingdoms to explore.",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001130/c497547957d9dd3668e891aa97ff4899a3f40bd1bd430020f8cbdf673f02bdeb",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001130/1839d571921e3fb19ef48da64c145cb8ce573b07d7390c6350f15291b3905048",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001130/d0510e4804381287c64dc3ab374ae9273419e263e9a732e72af3b39cd70f2b5f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001130/ab713d841b0f0d9bbce38b589d75dd3bba2aef005418e59d3f0fd95389ae7016",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001130/abcf9708cc28ef5b7ab412aa17fafe4ad181f0b957456ffd9b83de2561d9f62a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001130/7db70ecd883f94d935f65b9f4454b8151b6f8be7c4be95543e87488e48e5a6b9"
+    ]
   },
   {
     "id": "mario-kart-8-deluxe",
     "title": "Mario Kart 8 Deluxe",
-    "genres": ["Гонки", "Мультиплеер"]
+    "genres": [
+      "Гонки",
+      "Мультиплеер"
+    ],
+    "slug": "mario-kart-8-deluxe-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000000153/de697f487a36d802dd9a5ff0341f717c8486221f2f1219b675af37aca63bc453",
+    "description": "Burn rubber across Mushroom Kingdom raceways—underwater, in the sky, upside-down in zero-g, and past the finish—for the win! Get revved up for local multiplayer*, online** in-game tournaments, a revamped battle mode, and more! Stay fresh in the Mario Kart™ 8 Deluxe game by playing as guest characters Inkling Girl and Inkling Boy! You can use their Splatoon inspired karts on their battle mode stage, Urchin Underpass. There are also returning items, like Boo, the item-stealing ghost, and the Feather, used exclusively in battle mode. Veterans rejoice—you can hold two items at once! Prove you’re the world’s best racer and battler in online tournaments, or simply race and battle friends online. With many control options and handheld mode, there’s always a way to play on the Nintendo Switch™ system!",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000153/9ec93e1db18cd171de66747be8261ce59ed8687d3f2c2a40c4ffe1c517a62ec1",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000153/1915a76069b777b87a6c6935720faacb936c24e5cfe477998bb6d0fe0c958515",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000153/3c221afd8c7a679e7130b8384dd17b0f81ea778681d9d977eafb43d91ea7650f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000153/8b68db89ebaec328ce0d4088c559043db1759140fb97f2f4d8eed8a61e4a4cc5",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000153/cae946215bc4b9c7afe24aeb14b41135b1f3a0e9b1d702bcce84db6575d72a5a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000153/f20149c14137e26b3622c42421230bc980a0cdf7e793dce9d1baaf3a74ff64d6"
+    ]
   },
   {
     "id": "animal-crossing-new-horizons",
     "title": "Animal Crossing: New Horizons",
-    "genres": ["Симулятор", "Песочница"]
+    "genres": [
+      "Симулятор",
+      "Песочница"
+    ],
+    "slug": "animal-crossing-new-horizons-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000027619/9989957eae3a6b545194c42fec2071675c34aadacd65e6b33fdfe7b3b6a86c3a",
+    "description": "Escape to a deserted island and create your own paradise as you explore, create, and customize in the Animal Crossing™: New Horizons game. Your island getaway has a wealth of natural resources that can be used to craft everything from tools to creature comforts. You can hunt down insects at the crack of dawn, decorate your paradise throughout the day, or enjoy sunset on the beach while fishing in the ocean. The time of day and season match real life, so each day on your island is a chance to check in and find new surprises all year round. Show off your island utopia to family and friends—or pack your bags and visit theirs. Whether playing online* or with others beside you**, island living is even better when you can share it. Even without hopping on a flight, you’ll meet a cast of charming animal residents bursting with personality. Friendly faces like Tom Nook and Isabelle will lend their services and happily help you grow your budding community. Escape to your island getaway—however,",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000027619/0f7818c241ac1eadc1429bde3bf28ca51c91ebec22ac77aace94c27dac1befdb",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000027619/340f6c4bc1d5d62bc1077bd1242c04d8b7be1d225aa23ed5ded865c480ccb07a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000027619/39be0e9b4315ba4f412924c3ec4021ad918af2b3f702d8cacc13e199bd4627f2",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000027619/71ea9d588df0beb305868aa6ea13555215e6ee35f487f6fb31bc9180d8a20de2",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000027619/52fb6532952f444053114ee7b4182a52c65dd69fa71bb89635bfbdb1f821019f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000027619/202a12f73e9dffb00dec1d3ad61781020c3693f235c0283177b567aef1a77b7d"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000027619/Video/61277935eaf84edf6f241126d0130dd3b0c0838bf83765bbba54aa09b3d3f9d2.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000027619/Video/e6072b144afa80f5f8861e5c684cd469dde914aa9cce3709c977fedc4f93f4ea.mp4"
+      }
+    ]
   },
   {
     "id": "super-smash-bros-ultimate",
     "title": "Super Smash Bros. Ultimate",
-    "genres": ["Файтинг", "Мультиплеер"]
+    "genres": [
+      "Файтинг",
+      "Мультиплеер"
+    ],
+    "slug": "super-smash-bros-ultimate-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000012332/ac4d1fc9824876ce756406f0525d50c57ded4b2a666f6dfe40a6ac5c3563fad9",
+    "description": "Gaming icons clash in the ultimate brawl you can play anytime, anywhere! Smash rivals off the stage as new characters Simon Belmont and King K. Rool join Inkling, Ridley, and every fighter in Super Smash Bros. history. Enjoy enhanced speed and combat at new stages based on the Castlevania series, Super Mario Odyssey, and more! Having trouble choosing a stage? Then select the Stage Morph option to transform one stage into another while battling—a series first! Plus, new echo fighters Dark Samus, Richter Belmont, and Chrom join the battle. Whether you play locally or online, savor the faster combat, new attacks, and new defensive options, like a perfect shield. Jam out to 900 different music compositions and go 1-on-1 with a friend, hold a 4-player free-for-all, kick it up to 8-player battles and more! Feel free to bust out your GameCube controllers—legendary couch competitions await—or play together anytime, anywhere!",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012332/8b42e00012633320624f3894179b5d6bec44c255998a58ceb54e07bd352df171",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012332/245420c78ce40337bdca7ce9c2dd819bd4ae33b022da9b922c0710b8420b59dd",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012332/0a381c9a157deda7997e47a40ebedf5d6357daa54eadb8747c85535247b5966a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012332/039c33416d22f81d72efa2f1646bb97627f2be0a0bfaea7f4a3638ce0ce73eba",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012332/4a0b002c60e6fd1cbbf3165fb666fde994decf73d60902957963f7d17113a3e5",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012332/a1194f11c5397e5134cad94a723d9afb2c9ab274ee5d824aa80c6ea4d60f0dc7"
+    ]
   },
   {
     "id": "splatoon-3",
     "title": "Splatoon 3",
-    "genres": ["Экшен", "Мультиплеер"]
+    "genres": [
+      "Экшен",
+      "Мультиплеер"
+    ],
+    "slug": "splatoon-3-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000046395/94a4095cda06c4d85c637d1af451979f9933302b6b17174d97c45de7a68584a2",
+    "description": "Enter 4-on-4* ink-slinging battles in this colorful action shooter packed with style and attitude. As a squid-like Inkling, quickly cover your surroundings (and opponents) in ink with wild weaponry and swim through your own color to sneak and splat. Dive into the fresh fun with family and friends and make waves as a team. Get splatted by an opponent? No sweat! The goal in Turf War is to cover the most ground, so respawn and jump back into the inky action. Keep it current with rotating items, seasonal catalogs, and special events Variety is the spice of an Inkling’s life, so check out shops daily for a changing array of gear that is as fashionable as it is functional. Timed events like Splatfests bring different types of chaotic competition and content updates add even more weapons and stages. Earn points to get in-game items from season-specific catalogs to dress up your own personal locker and show your style. Use inky new abilities and weapons to compete, cooperate, or clear up the m",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046395/4022d66a8752ca2e585d34c049ae5b959e2a92551964bd7d701b123fc0c51d94",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046395/1506aeb7252b39ec25c8f29973c2018c441cf73aadebc0799b008cd40db0cfa4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046395/395397c1ae4980cdebaf8fd748d3cf0db8147c0ed6a2a832ab029ac1a5966e84",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046395/b8d8226480e45296474b7d9a3398e67ddc403b1b847d93f31b9f0a16429cc74a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046395/96ae284791f3caa1a4ab34594eb1d1c0ac1dd09261b0a5244bf5786a98cfd4bc",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046395/2650c371b49c40df36a940ff1e334baf51f49507d4d773aa9316a14ffc4c759c"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000046395/Video/f6132bebc2a1138a81372968dd42ba05110d8085c54b2fdf4addce708d402c92.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000046395/Video/368ff6a6c4b103d73a93195e435cf9155eda9caaf211560fbe2dbc707ccc6cc3.mp4"
+      }
+    ]
   },
   {
     "id": "super-mario-bros-wonder",
     "title": "Super Mario Bros. Wonder",
-    "genres": ["Платформер", "Приключения"]
+    "genres": [
+      "Платформер",
+      "Приключения"
+    ],
+    "slug": "super-mario-bros-wonder-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000068688/87e8aa5f1fdc950b88eae7d7c62ed185c8a6373c845090bbdb2e2cf039b38da1",
+    "description": "Classic Mario side-scrolling gameplay is turned on its head with the addition of Wonder Flowers. These game-changing items trigger spectacular moments you have to see to believe...Witness pipes coming alive, float through outer space, wreak havoc as a giant Spike-Ball, and see even more unexpected events called Wonder effects. Pick from heroic Super Mario characters and power-ups to save the Flower Kingdom Choose from the largest cast of characters in a side-scrolling Mario game, including Mario, Luigi, Peach, Daisy, and Toads. Players of all skill levels can feel the wonder by playing as a Yoshi or Nabbit who don’t take damage! Grab surprising new power-ups like Elephant Fruit to use your trunk to trounce enemies and spray water, on your adventure to save the Flower Kingdom from Bowser’s wonder grip. You can even find and equip new badges to change up your play style to truly make this Mario adventure your own. Share the wonder with friends and Mario fans near and far Team up with up ",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)",
+      "Polish",
+      "Thai"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000068688/7f1845a5e8d8ec895ad188a6b0f46b59036a363db1b2d9b79d23b913b0b9ab8a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000068688/e3024df668cdead60e62865924652c811323b0e7c46f51567fe80907f2637cc4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000068688/e1ee4f690cec788fc2a75e85ddc12f6d7ef69501bbb362ad918e1ffcbc14936f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000068688/c77b1b26934fa04c01bbadcd5081b7a2cbfe787f4cd7d8a8e59445f67beb73c3",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000068688/9669405e5f3f899993cddbc02bd570d530eb39410ed3b50e6bd102381fbe6916",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000068688/befae68cae3bdd5e0cce98fc224ccdbb4b5885d2df3a642855f2c272fa4e7033"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000068688/Video/74ce702f5f94723a94e8081534adcc5108b37bbdb59a993a459bba71d30210ff.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000068688/Video/86707e86d11f9837b549ffd3bb4867d6c182952d96c9512c5d0c680eb2fe2fcd.mp4"
+      }
+    ]
   },
   {
     "id": "pokemon-scarlet-violet",
     "title": "Pokémon Scarlet / Violet",
-    "genres": ["RPG", "Приключения", "Открытый мир"]
+    "genres": [
+      "RPG",
+      "Приключения",
+      "Открытый мир"
+    ],
+    "slug": "pokemon-scarlet-switch",
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000053966/Video/11113b37555c5a3a3019bfae33c42e5d07784ece025434e43ad580b755398b46.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000053966/Video/7376bc2c5081947d8a9fe7e8dd636b2f11079a780b20dc03b4822c24ba9954e0.mp4"
+      }
+    ],
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000053966/849c234de8df7265201d26d9d72f88eed3f32438d3dca12fc135beb4c3befc85",
+    "description": "Отправляйтесь в открытый мир региона Палдея вместе с новыми покемонами: исследуйте земли, сражайтесь и собирайте команду в Pokémon Scarlet и Pokémon Violet.",
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053966/9e78551e9143c33808225efd398d378b3f73dcd8b812cd07aee9e496a66bcf9b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053966/f8ddaa6cfe5d9551504d99e3fc9387c9d8daa6a03fb0d86058dfeb143b566383",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053966/f7ca9c4e9dd303234d74488fdf350ceca6255b534d71a45fe6f08d4d290416d2",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053966/81587bec7fac829b80ee9c759e96aebb689e7340de1fb28880244d79c38f55b6",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053966/73880dabbd2702be0fee46727f4fd6cc806dccd9e525e3e9af9f410a0e67c43a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053966/b3550976ca7fa327c9f12e3a1f9d7a19a69c382e368ca0de257dd153e1f2d3e4"
+    ]
   },
   {
     "id": "pokemon-legends-arceus",
     "title": "Pokémon Legends: Arceus",
-    "genres": ["RPG", "Открытый мир"]
+    "genres": [
+      "RPG",
+      "Открытый мир"
+    ],
+    "slug": "pokemon-legends-arceus-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000039945/dcb496d7cf954c7eb51ab2e5d0c27918fb7f055e50f4e902135bd4a70a44b491",
+    "description": "Get ready for a new kind of grand, Pokémon adventure in Pokémon™ Legends: Arceus, a brand-new game from Game Freak that blends action and exploration with the RPG roots of the Pokémon series. Embark on survey missions in the ancient Hisui region. Explore natural expanses to catch wild Pokémon by learning their behavior, sneaking up, and throwing a well-aimed Poké Ball™. You can also toss the Poké Ball containing your ally Pokémon near a wild Pokémon to seamlessly enter battle. Travel across land, sea, and sky on the backs of Pokémon to explore every corner of the Hisui region. Travel to the Hisui region—the Sinnoh of old—and build the region’s first Pokédex Your adventure takes place in the expansive natural majesty of the Hisui region, where you are tasked with studying Pokémon to complete the region’s first Pokédex. Mount Coronet rises from the center, surrounded on all sides by areas with distinct environments. In this era—long before the events of the Pokémon Brilliant Diamond and ",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Китайский (упр.)",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000039945/745cb0a8097d1b3465dd31147bbe05fc5ce39ed37807c2b0c3961e909dc0bf1d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000039945/310bf3c0e943beec2347da726a2a006c84072753206ef856e4c514a14f207af4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000039945/320ffb4e290966aca9416e78008ff1798cc47c8fccae54443becae37c43ecb30",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000039945/292f0449942197213b5186b18e23145ce984974e9cac2c4fdc8c4cbc8ead6186",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000039945/a7f9a73b5deaa0ecefe467296111673788a97db9e32642b4cd556c6573965f0d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000039945/e9970635c91c429286ad0361b3431bb05f662b7c88569bf11fde9891fc9ded0f"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000039945/Video/693d40d154fa2557fa0bc6fbeee125d90b43187b9e54077d8bdfe623ea86d05b.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000039945/Video/e7c98360c688ddb3c4f24147f5b4c6125aa4d1a84c914c05f22dc883cd3c0f17.mp4"
+      }
+    ]
   },
   {
     "id": "metroid-dread",
     "title": "Metroid Dread",
-    "genres": ["Экшен", "Метроидвания"]
+    "genres": [
+      "Экшен",
+      "Метроидвания"
+    ],
+    "slug": "metroid-dread-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000042924/4f2c683f0196210ec212a2ab8bf6952223c0b88e827b820953407a2ba61c9cb2",
+    "description": "Upon investigating a mysterious transmission on Planet ZDR, Samus faces a mysterious foe that traps her in this dangerous world. The remote planet has been overrun by vicious alien lifeforms and murderous robots called E.M.M.I. Hunt or be hunted as you make your way through a labyrinth of enemies in Samus’ most intense side-scrolling adventure yet. Samus is more agile and capable than ever Guide Samus Aran, an intergalactic bounty hunter raised by an ancient tribe, and traverse the many environments of a dangerous world. Parkour over obstacles, slide through tight spaces, counter enemies, and battle your way through the planet. Through her countless missions, Samus has never experienced a threat like the dread of ZDR. Power up and find more ways to explore and secrets to uncover Gain abilities and return to previous areas to find new areas and hidden upgrades in classic Metroid™ gameplay. Planet ZDR’s sprawling map is home to many secrets to discover and powers to find. You’ll need to ",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042924/afd6050096ab1d1bf3cdc536526f632cd401e64f419ac8d0ed55bd96debd7452",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042924/be72265a9fe9acc84abb3d97d79e6d638c479485d06548d49390e2f5046d305b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042924/d455074ebe87ba989306dc1c66135374cbe299ef6dc05da90dccb2dfd08e8e35",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042924/bdc2640a9a0f85bb3fc730e3c26cf97bcb0890b009eab91a0b39ce7ebb672f9d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042924/e7cbc2ef35d7d782f0570c9a506c6432eaac258187cb4fa539b155d1fe54f00e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042924/4ffb6e6db4487a1b4c923993b6e16d1d07674c95f0d84036b3415dd1c61adf49"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000042924/Video/f8aade841942297cd19b4d14ad4ec506fd6316813767f3295deb9145a5850702.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000042924/Video/108eba74975cb5b86a704357b65e925f0ee88d2f1d06fb6981beebbec42c4c9f.mp4"
+      }
+    ]
   },
   {
     "id": "metroid-prime-remastered",
     "title": "Metroid Prime Remastered",
-    "genres": ["Экшен", "Приключения"]
+    "genres": [
+      "Экшен",
+      "Приключения"
+    ],
+    "slug": "metroid-prime-remastered-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000063709/32b85837beea0eee31220a59e247219662de4011f7a8c18fce61cf99a4933eb7",
+    "description": "Step into the boots of Samus Aran as you navigate the winding paths and interconnected environments of an alluring-yet-dangerous alien planet. Use powers like the iconic Morph Ball and Grapple Beam to revisit hard-to-reach areas and find a path forward. With revamped graphics, sound, unlockable art, and updated control schemes, Samus’ 3D platforming debut has reached greater heights. Calm and capable, Samus takes on this solo mission...but she is far from alone. Explore the alien environments and eerie isolation of planet Tallon IV Journey through the diverse biomes of planet Tallon IV as you uncover the Space Pirates’ sinister experiments and gather information about the toxic substance that left the planet in ruin. Blast forward to your next objective or take time to stop and scan your surroundings and delve into the creatures and culture of Tallon IV. From the quiet stillness of the snowy Phendrana Drifts to the magma geysers of Magmoor Caverns, this alien planet introduces beautifu",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063709/db3492e18c04f8c4d616a9ae16ccaa25f0de5efea7eb223503827f7c0eb8f839",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063709/8dc1c7d1b25d0abd6e66d2e0a47b377dcae26ffcd15ff00c6164a504a8fca6f0",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063709/c60d3e37112afd53acd64bbf569a2408f9ef563cf9f2e820f216a8f4da2dec16",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063709/173948748bc658aaf30af38260c40a93b721278b74536ac6f962a19352ddd82b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063709/fce89cb0f04d99b94d816d18a90f9b0a0b276b2515550877ccd4027de7810ea4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000063709/1d0bebb5ac0b64b96e247380e3c2f2b1e8a19ececbd6869658609127457eda41"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000063709/Video/7cd3b04832d65a529c1e67f9b3b4cf8ef7df6f164646043a66881e316d93a103.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000063709/Video/36d5aaf7f9fe5dfd0ce4bb8f2d73eb305cd343a224bbae94aa01ef2b4e8430dd.mp4"
+      }
+    ]
   },
   {
     "id": "fire-emblem-three-houses",
     "title": "Fire Emblem: Three Houses",
-    "genres": ["RPG", "Стратегия"]
+    "genres": [
+      "RPG",
+      "Стратегия"
+    ],
+    "slug": "fire-emblem-three-houses-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000007606/c499fdc86779ca95e61daed1f94288a245d196360d278138e56d44097d1a3878",
+    "description": "War is coming to the continent of Fódlan. Here, order is maintained by the Church of Seiros, which hosts the prestigious Officer’s Academy within its headquarters. You are invited to teach one of its three mighty houses, each comprised of students brimming with personality and represented by a royal from one of three territories. As their professor, you must lead your students in their academic lives and in turn-based, tactical RPG battles wrought with strategic, new twists to overcome. Which house, and which path, will you choose?",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007606/7df7cc79fe6950aa121c87b0f74fdaaa17f727feda31093d7fcad3ce665f493e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007606/f327f0631d04e9e648e673b9ee28cdf451a1646ac370a463bd82ce93afa77115",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007606/5feaf8b63474d05e568b61fc9dddf7ea4e50f374020e292ab415c661d0ec5760",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007606/0a93aa5d1980952005ed54580fd6ca5bde19774ac502282c4bfb2ca75745da89",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007606/cf6ecb357c922e819625c6b3ddad57978aa68f75cf173c33c7ae12b85915dd65",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007606/6a1a1a0b658453e00a6f7aab7a1cc1c2138dc84ceb72b9cfa6f2720dda13d365"
+    ]
   },
   {
     "id": "fire-emblem-engage",
     "title": "Fire Emblem Engage",
-    "genres": ["RPG", "Стратегия"]
+    "genres": [
+      "RPG",
+      "Стратегия"
+    ],
+    "slug": "fire-emblem-engage-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000058802/88b8db494399e659522af36331b7f588439bc4312af5c0ee57035c063651ab4a",
+    "description": "In a war against the Fell Dragon, four kingdoms worked together with heroes from other worlds to seal away this great evil. One-thousand years later, this seal has weakened and the Fell Dragon is about to reawaken. As a Divine Dragon, use rich strategies and robust customization to meet your destiny—to collect Emblem Rings and bring peace back to the Continent of Elyos. Team up with iconic heroes from past Fire Emblem games Summon valiant heroes like Marth and Celica with the power of Emblem Rings and add their power to yours in this brand-new Fire Emblem story. Aside from merging appearances, Engaging lets you inherit weapons, skills, and more from these battle-tested legends. The turn-based, tactical battle system returns with a fresh cast of characters you can customize and Engage to carefully craft your strategy.",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000058802/1d6705b75242c6c0af19b1992063a687c9238988ef8bf136b4c9247e1f90a13b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000058802/8ea8da13c2c3b36bb409d2224e63546b28fbfd4697876374bd1004011c34bd45",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000058802/bac0e89fe34afeca96ab7caf4ba2b0001fa3079f677b3344e6787c0ea58d9a1e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000058802/d0872368084bc03a9b48b3c498cd0e90eeeae937b23ffb29c44e1bbf55d089de",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000058802/4adc5f7aa45f1d0432248a4712211f506363912db7c386ae86ed0362aedfe52b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000058802/6b41d3a28b79ffd4cf54a248e6cedc08835112ef50808edc2dbe00ee0ae6e42d"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000058802/Video/5035d1f5e4f5742e9df5240070354cdb0f95ecfa983257b24f80784e4a48123a.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000058802/Video/ea388e8ba447c06d633fd3406e02f4f48fba32ad72c4977c563faa1d10757c03.mp4"
+      }
+    ]
   },
   {
     "id": "xenoblade-chronicles-3",
     "title": "Xenoblade Chronicles 3",
-    "genres": ["RPG", "Открытый мир"]
+    "genres": [
+      "RPG",
+      "Открытый мир"
+    ],
+    "slug": "xenoblade-chronicles-3-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000053336/e933b48650b33b355e9cf2583da5c94b77180e40fb02d050041083dd62f4df39",
+    "description": "Join Noah and Mio, members of the two opposing nations of Keves and Agnus, on a heartfelt journey through a rich open world to end the cycle of violence. A group of six characters from these nations join together to awaken the colonies of Aionios and expose the true threat both nations face. Traverse massive, fantastical landscapes as you learn how this game connects to the larger Xenoblade Chronicles™ story. Command six characters and seamlessly enter real-time, RPG combat All six of your core party members jump into action against enemies, auto-attacking with their distinct arts and weapons. Position your team to take advantage of Arts and maximize damage and debuffs. Pairs of characters can Interlink to form a mighty Ouroboros capable of taking down the most threatening enemies with powerful Arts.",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053336/77031386667ecef0fe5ac94fd3b65157133c3c337113311380c867dbcc7e6ac9",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053336/8cbf496b29efdd59fe0f7c915dada09df605acb2b3e8481ae419250b9968a429",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053336/447d950a2ef4e7ea250e7cb7536f9a98fc13eeb3ae7d2d9b7382ed2b45f7c109",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053336/dabb8af354e60e8b3321d8d2a0ba0d036b6f1d211b0f29848d43fac63e01a895",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053336/78e6a59362f58f50dc3294c2cf80f04a46fb254c40261682c787e655437e3952",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000053336/fbb93ab667a53ba1b6e73ad1975b344da84b147ddda0206aeacff502cd9a8ed2"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000053336/Video/77daa1fa89d44f6f9d3cbf1a000fdcdc363dd4128555f52bbebaad537df78e6c.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000053336/Video/208485bc068a34afabe9515e7c80cd3fc85eb5b48c264b97641589e40dc98828.mp4"
+      }
+    ]
   },
   {
     "id": "xenoblade-chronicles-definitive",
     "title": "Xenoblade Chronicles: Definitive Edition",
-    "genres": ["RPG", "Открытый мир"]
+    "genres": [
+      "RPG",
+      "Открытый мир"
+    ],
+    "slug": "xenoblade-chronicles-definitive-edition-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000029711/d55f4d73ad88beed1ea061aaaacbe772e40f46b598db513f3f85369d3455aa82",
+    "description": "Discover the origins of Shulk as he and his companions clash against a seemingly-unstoppable mechanical menace. Wield a future-seeing blade, chain together attacks, and carefully position your party members in strategic, real-time combat as you journey across a massive world. During an attack from the mechanical invaders known as the Mechon, Shulk discovers that he can tap into the full power of a mysterious blade known as the Monado. With the mighty Monado in hand, Shulk sets out to defeat the Mechon once and for all. In addition to the Mechon, you’ll run into wildlife that ranges from docile to deadly. Keep an eye on what attracts monsters’ attention to avoid unwanted conflict…or try your hand at bringing down an ultra-powerful Unique Monster. Upgrade your party as you progress through the adventure by selecting equipment, enhancing weapon skills, and using benefit-granting gems. Put your dependable companions to work by filling the party gauge to trigger a Chain Attack and attack en",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029711/49efd052a4d8778d98a0337b86a9c89408f5fc6453e35cd0cdf91d8734e6ea35",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029711/84970b80dc13a98cd389cf0e68ed1ed1dae571b7adbafa58588f0438a4202708",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029711/37173d7f0b5b5fe1c586aaf9572510daf25292b7427a274e2760c08b3b433f72",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029711/d6bbe3b7eaddadc827d994fc79dda65c1556e4dc7b97f8001373f175012f5564",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029711/b7021497da254503844e542fe2ec9d276ce33694da4a4d729f417a43e2a590f0",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029711/f7d32fd2c563cdc060e7dd7e81c64a1768e4dae499964878f8dd157569d5fc32"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000029711/Video/ee0dbb38e830b339644df4ea18ea821444907687b75049d01a172d2ad34854f4.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000029711/Video/c38dbe26cb85af9caaa086c68ab2831e868b3dc0708238a67b6804278de69b7d.mp4"
+      }
+    ]
   },
   {
     "id": "kirby-and-the-forgotten-land",
     "title": "Kirby and the Forgotten Land",
-    "genres": ["Платформер", "Приключения"]
+    "genres": [
+      "Платформер",
+      "Приключения"
+    ],
+    "slug": "kirby-and-the-forgotten-land-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000046405/d1cf83dea46094b85247f40ca30ea4557730a319be0bfe544a4fa929144cf6c2",
+    "description": "Float off on an adventure as the powerful puffball, Kirby. Explore in 3D platforming stages as you discover a mysterious world with abandoned structures from a past civilization—like a shopping mall?! Copy enemies’ abilities like Drill and Ranger and use them to attack, explore your surroundings, and save the kidnapped Waddle Dees from the ferocious Beast Pack alongside the mysterious Elfilin. Hope you’re hungry for an unforgettable adventure! Get a mouthful of real-world objects for powerful transformations Feeling hungry? Kirby can inhale real-world objects and transform using Mouthful Mode! Why get one drink from a vending machine when you can swallow the whole thing? Then, use your boxy body to shoot out cans at baddies. Consume a car to gain some wheels and slam through walls. Sit back and take it all in…literally. Join up with a pointy partner, Bandana Waddle Dee, in co-op play Pass a Joy-Con™ controller to a buddy to play as the spear-wielding Bandana Waddle Dee and help each ot",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046405/d896573a4358e20d0fd563effe3b08c7bf6f1c0918bfe704c10a6b075a0bc63d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046405/bc93ec24c8451184ac23ae3cf96f03e630feaf289aa388bc2de572e309b3e012",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046405/872b02dfeffc4d118fa8dbff369929a224215374372c618651b48e78eb245d0f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046405/2f139c73afe0a61e1f88887fcb1934eb5915893fe9508da2c2fbaff6b769c88b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046405/8312043c705a3fece778e3302f3f0be1361def89681ebe4b8b021607caece738",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046405/e14f66a0c47ee1bb1f7ddc0baf87bbd116af6229176d8c45e2215757614156e8"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000046405/Video/09360f27d11f16c742e1cafff6316540a866e297a5962536c35bba6198e57182.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000046405/Video/2d86b083d2c9de70db4db70115120dc3980afcc2a1a4fe528e6bc860cb74d793.mp4"
+      }
+    ]
   },
   {
     "id": "luigis-mansion-3",
     "title": "Luigi's Mansion 3",
-    "genres": ["Приключения", "Головоломка"]
+    "genres": [
+      "Приключения",
+      "Головоломка"
+    ],
+    "slug": "luigi-s-mansion-3-us-109482",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/ncom/en_US/products/games/switch/luigi-s-mansion-3/109482-switch-luigis-mansion-3-us-1200x675",
+    "description": "Luigi’s invited to the towering Last Resort hotel, but when Mario and friends go missing, our green-clad hero will have to conquer his fears to save them! Slam, blow away, and vacuum up ghosts with the all-new Poltergust G-00, and join forces with Gooigi to overcome the puzzling contraptions and mischievous boss on each themed floor. And that’s just the Last Resort. Enter the ScareScraper for 8-player local wireless** or online*** co-op gameplay. See if you can defeat all the ghosts, rescue all the toads, or clear other objectives before time runs out…in the ScareScraper! And for more mini-game madness, compete on teams at the ScreamPark! Whether you play with friends or wander the hotel alone, you’ll be sucked in by the atmospheric music and ghoulish décor of every cobwebby corner you explore. Why not take in the cinematic sights and sounds with a friend? In the main adventure, you and a friend can play together as Luigi and Gooigi in two-player co-op! Gooigi can walk on spikes, slip ",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Китайский (трад.)",
+      "Немецкий",
+      "Итальянский",
+      "Нидерландский",
+      "Испанский",
+      "Корейский",
+      "Китайский (упр.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/ncom/en_US/games/switch/l/luigis-mansion-3-switch/screenshot-gallery/screenshot01",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/ncom/en_US/games/switch/l/luigis-mansion-3-switch/screenshot-gallery/screenshot02",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/ncom/en_US/games/switch/l/luigis-mansion-3-switch/screenshot-gallery/screenshot03",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/ncom/en_US/games/switch/l/luigis-mansion-3-switch/screenshot-gallery/screenshot04",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/ncom/en_US/games/switch/l/luigis-mansion-3-switch/screenshot-gallery/screenshot05",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/ncom/en_US/games/switch/l/luigis-mansion-3-switch/screenshot-gallery/screenshot06"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/Legacy Videos/B0MDNpaTE6f_zAYAej1VB6dRywCDoidc.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/Legacy Videos/NveTJpaTE6_JueYyc2MPsN_HDZwTA8ED.mp4"
+      }
+    ]
   },
   {
     "id": "super-mario-3d-world-bowsers-fury",
     "title": "Super Mario 3D World + Bowser's Fury",
-    "genres": ["Платформер"]
+    "genres": [
+      "Платформер"
+    ],
+    "slug": "super-mario-3d-world-plus-bowsers-fury-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000034439/ccb69a8bf2746b2dc0a9b11a9e48c9893baa1631486326f0d681b7a36385221f",
+    "description": "Pounce and climb through dozens of colorful courses! Multiply the fun by teaming up with or competing against friends locally* or online** to reach each stage’s goal. Work together to explore and uncover collectibles, or compete for the crown by earning the highest score, making for a friendly frenzy! Mario (and his friends) can use a variety of power-ups like the Super Bell, which grants catlike abilities like climbing and scratching. Power up to complete stages and take the crown! Explore a seamless feline world in the new Bowser’s Fury adventure Free-roaming Super Mario gameplay makes a return in this brand-new adventure. Bowser has become gargantuan and lost all control! Explore Lake Lapcat and its islands, complete objectives to collect Cat Shines, and team up with Bowser Jr. to bring his big, bad dad back to normal. Just watch out for Bowser’s island-wide attacks. New and improved features pounce in The Super Mario 3D World + Bowser’s Fury game features the same lively co-op game",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000034439/434169d41e9f15e88d78de0d97d69a2c9bdf35bd7473939efb2d52a6ff090ec4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000034439/b6aa756dae3b6a79c1a7e727d01eb787b8a50992a929b115f58a7f6ed0167089",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000034439/0b819b869d8ef8f8e9f820f100098d75fff7a3d1a5e505e8a9fe06eda01d8f2d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000034439/e7bd90292baa5a87d94d2a03b2629d49ba6909fc545d4b9639391257681d6b35",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000034439/2b50349c1c2f0d5dac7d30151df76c767228ecdf01357c039a35b65f298edd26",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000034439/45536e58ea924fcaabc2316aa67afc2bab8ede26379b9f071ceb3435cb05d8ba"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000034439/Video/0c41a7bdbdd2fae3998274697bcb3524d4590c7937c13879dca387d7b45d5031.mp4"
+      }
+    ]
   },
   {
     "id": "pikmin-4",
     "title": "Pikmin 4",
-    "genres": ["Стратегия", "Приключения"]
+    "genres": [
+      "Стратегия",
+      "Приключения"
+    ],
+    "slug": "pikmin-4-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000005308/43af89ed5bd76ac5ec6b367b4b53092f8bf94a1d1312fdfc1d4664329fd5077b",
+    "description": "Meet Pikmin, small, plantlike creatures you can grow, pluck, guide, and send into battle with enemies multiple times their size! These loyal, curious helpers come in different types, including fire-resistant Red Pikmin and brand-new Ice Pikmin. The fate of your Pikmin is yours to decide—will you carefully avoid danger or rush into situations despite potential...losses? Create your own explorer and navigate a big planet from a pint-sized perspective Customize your look then embark on a journey to find and rescue fellow explorers. Traverse a world that seems larger than life as you see everyday objects like plants, benches, and pots tower over your explorer and Pikmin. Revisit these diverse areas at night and use brand-new Glow Pikmin to light the way forward...just watch out for berserk wildlife. Go explorer vs. explorer in Dandori Battles In the world of the Pikmin™ 4 game, explorers like to get in on some friendly competition. Throughout the story you’ll encounter characters itching t",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Китайский (упр.)",
+      "Португальский",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005308/5a491827ba7ded3472e811ca943d9726b11266db953517ee839eebfeff38c676",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005308/fd2810b81a19d991762f532cae24777ee41c0c80c55f3f0ed81dd9e9086fba1a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005308/4bc1eddd1537ea81208ae71ebe724b3c03f3e9e97afbd925d70965e47552c18e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005308/80c1aebefcbd876b57394f60d151678bd9aac3ca509710ec24f8038052bb4f2b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005308/6fd54fd884a9fe060d25e0304ee8b2288c542cdab20095a833374c28e13d85b0",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005308/3481c6b842285637c019fd65713ab07d9eed6eea374ce13555e0714d85bd8549"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000005308/Video/97efed68ef3005a8fbdc914695111ce6ee382a7d0a68446f141a77f94fbe4c3d.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000005308/Video/f5e24f8cdf3d0bdda7355ef676c17fa0b39b491e8ad34b4b07d16aa94aa49e5c.mp4"
+      }
+    ]
   },
   {
     "id": "donkey-kong-tropical-freeze",
     "title": "Donkey Kong Country: Tropical Freeze",
-    "genres": ["Платформер"]
+    "genres": [
+      "Платформер"
+    ],
+    "slug": "donkey-kong-country-tropical-freeze-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000001339/d01cba67eb98fec32ac98027c07fa8d92dd52773565bfadc69f817c860e34b8a",
+    "description": "Barrel-blast into a critically acclaimed Donkey Kong adventure as this beloved franchise makes its Nintendo Switch™ debut with a banana-bunch of new features. Traverse islands packed with platforming perfection and nonstop action as the classic Kongs in the original game, or mix things up by playing the story as Funky Kong in new Funky Mode! Arctic invaders have turned Donkey Kong Island into their personal frozen fortress, and it’s up to you to save the day. Play as Donkey Kong in Original Mode and team up with Diddy Kong, Dixie Kong, and Cranky Kong—each with unique abilities—to overcome platforming challenges and frosty foes. For a more accessible experience, start a game in Funky Mode to enjoy a range of gameplay updates and a new main-character option, spectacular surfing simian Funky Kong! His extra hearts and unique abilities make for a more relaxed gaming experience. And no matter which mode you choose, a wealth of collectibles and two-player co-op round out the fun!",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001339/9d4b389a867dbe52cada3d0604f10bf57bd4a56d99f1d8d68713929199314768",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001339/ae28d4f496c6772a581c72dc7c4156b31a10644179edffbaf3ebea894944e638",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001339/a8312d774560a21622cd00ffd607f02d0465ba66ec187432bdf4b2c51b75d781",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001339/392412c45bc921523a0aa3f5ba11a90fb93f82e24233feb2fdf981522f96f09c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001339/8eb183209b6b81f03304101d512e152d09d9736208d17841d5be00cd62641f38",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001339/6a0dc6e35174823113da5906d35f4324891f5b2b497f638f58330b2a478d6930"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000001339/Video/8c3ae35fb4a2ff26c424d264696a72059c0eed81b9319ed2cb80ee099d6e6e4c.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000001339/Video/70884371e44fdec08c53e1102611d6f481e5834a0f92538955ecfc0288562f09.mp4"
+      }
+    ]
   },
   {
     "id": "mario-party-superstars",
     "title": "Mario Party Superstars",
-    "genres": ["Мультиплеер"]
+    "genres": [
+      "Мультиплеер"
+    ],
+    "slug": "mario-party-superstars-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000042934/ae43ce2e25afbc4c069c2920075ead01a84f02dfe55b87876268409f6ccc0304",
+    "description": "Roll your dice and race to get the most stars (and sabotage your opponents) on 5 game boards. Each board is filled with treats and tricks—plant flowers (and Piranha Plants) on the delectable Peach’s Birthday Cake board or go intergalactic on the Space Land board. With minigames, star-stealing ghosts, and the troublemaking Bowser, you can turn the tables on your friends and family in an instant. Want to play with far-off friends and family? All modes can be played online*! Take on 100 classic minigames fit for the whole family Try your hand at a superstar collection of minigames from throughout the Mario Party™ series. Whether you are sharpening your skills solo or challenging your family at game night, there is nothing quite like being the last one standing in Booksquirm or surviving a penguin stampede in Pushy Penguins. All minigames are played with button controls, so you can stick to the Joy-Con™ controller or bust out the Nintendo Switch™ Pro Controller or a Nintendo Switch Lite sy",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Португальский",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042934/7a5794b6e6ba1d583e0c90e5fc503103dfb321db553de7160f39c13d8b6a26d3",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042934/76731e0af708c9bb61ffda82d4488e815696dc0ea78b35a200e381826b01654f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042934/70e487d188c282a02eeafd629ece49d1a4fdf94e5aacf3acb9edfee6a6189daf",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042934/20fef0658d01b386d9d1604e343037f34ace89adab2f1a706ca9dd511c61e52f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042934/c3149e3f9f6868cb01aed739e57bd266195061f374992fb8f19feca8b5216c39",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042934/0dfae50fe5743f18cfaa3d39310a5e4ea7abd64cf66311abaa22a27b500d286e"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000042934/Video/d3ff40dbb335968b78627f810a07775996cc82a6bf353cfe77edb8e1879b7037.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000042934/Video/7254d66725b99a2ff411e154d00399e2abe93417ec9e047501bb256ce68b5f71.mp4"
+      }
+    ]
   },
   {
     "id": "nintendo-switch-sports",
     "title": "Nintendo Switch Sports",
-    "genres": ["Спорт", "Мультиплеер"]
+    "genres": [
+      "Спорт",
+      "Мультиплеер"
+    ],
+    "slug": "nintendo-switch-sports-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000049931/282ce6a96d5855d8b46aa9316314969f731a26ef9c7b2bc1e5aebe62dcf2ece2",
+    "description": "Get moving* with Basketball**, Golf**, Soccer, Volleyball, Bowling, Tennis, Badminton, and Chambara (swordplay) using Joy-Con™ controllers! Controls are intuitive, so you can hit the court (or lanes, or field, or arena) and get started. With controlled motions you can curve your bowling ball, add spin to a tennis shot, or even use a Joy-Con with the included Leg Strap accessory to kick the ball in Soccer. Family and friends can join in on the fun on the same system*** or online****. Play online and face opponents near and far to earn in-game rewards or aim for the Pro League Face off against opponents worldwide and strive to reach the Pro League in every sport. As you play online in random matchmaking, redeem points you earn for in-game rewards like outfits, sports accessories, gear, and much more for your avatar. The selection of items rotates each week, so check back and see what’s in stock! Play with friends and family in the same room or across the world Bowl, spike, and duel with ",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049931/ee756f617f2e59e7cb4e09fccda40dfebfed6aaa94f1164f4fed8f6d38253f28",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049931/08357e380f643e3f73773aef78ab8aa364fff62cc3794e6a3082d7ec48b38aa5",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049931/d008f8312312fff3dcb3cf726ded0195f91b5d8b3946ba32d7ef0ac16c515fb3",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049931/42d806ffe805de9673f9dc4496e2180832e7a5636fb555faa5279101978fcb2b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049931/a8af665a4e14030240458b5b2fa1c9ac490f7fc4956bc429fd693babe0cfaf9d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049931/41b96739c9fd844c5054481591640fb0e7e48c6b27f2ef7c3428f9c0a622aeba"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000049931/Video/cff33640f5fceda835728bf283d31aee384c2d7b20c108f6c98d5534ce2e679a.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000049931/Video/01348124df4d158632c0efbdf7383ac10a3e45889b3171bc11ab4591fb028c35.mp4"
+      }
+    ]
   },
   {
     "id": "bayonetta-3",
     "title": "Bayonetta 3",
-    "genres": ["Экшен"]
+    "genres": [
+      "Экшен"
+    ],
+    "slug": "bayonetta-3-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000046400/0c47748b3a6f1b3a9fce87886c3dae2680f9990e27b2b6c8b029b6133f072477",
+    "description": "Bayonetta struts through multiple locations in an all-new, over-the-top climax action game. Sporting a wicked new ensemble and somehow familiar pigtails, the titular Umbra Witch must face a mysterious evil using her signature guns and time-slowing Witch Time ability. This time, invading manmade bioweapons called Homunculi find themselves in Bayonetta’s crosshairs. Get ready for a devilishly good time Tap into Bayonetta’s naughtier side with Demon Masquerade, a new ability that channels the demon linked to her weapon allowing for some exciting action options, not to mention some hair-raising combos. She can also summon her demonic darlings like Gomorrah, Malphas, and Phantasmaraneae during battle, unleashing their demonic powers in the heat of combat and in new, larger-than-life battles where you directly control the action. A bounty of Bayonettas Fight your way through the streets of Tokyo, the mountains of China, and many other locales! Along the way you’ll meet a virtual coven of Bay",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046400/342e440e7c9765e8460d9f42b916575878eded0686757fcfc4a9e375e05b8412",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046400/b072bf5fd245417c97fa46a1c11144fc86cd4ea7c16571b034186339a3447c9e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046400/0b5be0258f97aba85b3b5744a6e1cf350fb3244857fdcea96900cc89c1a59f58",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046400/aab0e74aa45b329d0a3c11c341b70b7dc452355f326294c87373ecc40233468a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046400/ad1e2dabbca80f95bc43a845fb7bed9fd0c4518ba485b5e104c6a0b998918487",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000046400/f1e57b12b6a5c992ae1ea3f78bf90f17841a622983ff319211b9784b5c21b777"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000046400/Video/bd51bac73a0c14066f9c0b13c5a9309e2ea74340cbdf3e1a6c111c3778725a94.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000046400/Video/366e01ac3f95db527d3357e50521c805f4393ce96b2bfaa6a4af792bba1952ca.mp4"
+      }
+    ]
   },
   {
     "id": "astral-chain",
     "title": "Astral Chain",
-    "genres": ["Экшен", "RPG"]
+    "genres": [
+      "Экшен",
+      "RPG"
+    ],
+    "slug": "astral-chain-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000018695/76f381cf2156c793d5f7a9e5c66f4d872b593d2e9d79ed8b84eb9827f32bb655",
+    "description": "The few survivors of a massive global disaster gather together in a futuristic megacity. Now it’s your job to protect them against otherworldly invaders–but you’re not alone as a member of a special police task force equipped with sentient armaments called Legions. In this brand-new action game from PlatinumGames, control the protagonist and a Legion simultaneously to chain stylish combos. Change Legions on the fly to vary your style and unleash a variety of abilities. The last remnants of humanity depend on you, and to save the world, you must investigate its dark side. Explore a near-future cyberpunk metropolis, solving crimes and seeing how the last remnants of humanity struggle to survive. As you save the world from extradimensional invaders called chimeras, you’ll also interact with citizens, question suspects, and team up with members of your task force to solve cases. Utilizing the abilities of Legions will be necessary in these investigations; you may need to track the scent of",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000018695/714938201670a0be0476cf95cef1e1651b02805376a8d9f9812110efca375b0b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000018695/4d09d031107330e9c9859aab8e82b9fca672f5d34ff49fb0cd79b3ab1437a871",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000018695/ad1cb4308cfbb7f0dd63dfa53244d968e03f279c1aa52f9eedd12043e2e2112f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000018695/b4d7e0544cc6f6de738b4177d58746f052a237b73b8c4c7955fbee4229f0b9ba",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000018695/0cc7735d26c41f4b7eb8679058d63ad886c31069e8c11670044484cd09a6aab9",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000018695/8d382b68700d8ad3e251819048c1fc2d2753b8ba54c41a5a1ed1119aaedafe41"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000018695/Video/3ce72d221c9aefa723d302c7e7f51e5835cde9729d51a54b19ca32661846d3a1.mp4"
+      }
+    ]
   },
   {
     "id": "zelda-links-awakening",
     "title": "The Legend of Zelda: Link's Awakening",
-    "genres": ["Приключения", "RPG"]
+    "genres": [
+      "Приключения",
+      "RPG"
+    ],
+    "slug": "the-legend-of-zelda-links-awakening-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000020033/df825d5fc6747b66b051f5d3ba6a412fe625ea7878b6a10c93bb8312195682b1",
+    "description": "As Link, you awaken in a strange land away from Hyrule, where animals talk and monsters roam. To uncover the truth behind your whereabouts and rouse the legendary Wind Fish, explore Koholint Island and all its trap-ridden dungeons, reimagined in stunning detail for this new release of one of the most beloved The Legend of Zelda games. Along the way, you’ll meet a hilarious assortment of charming characters to which you’ll never want to say goodbye. In this new version of the game, the classic soundtrack has been reborn with new arrangements, and now you can equip more items at once, review key conversations, and navigate the map in new ways. Try your hand at the renovated mini-games to earn dolls based on the Super Mario series…or Chamber Stones. These unusual stones can be used to arrange your own Chamber Dungeons; each one is a puzzle in and of itself! Place chambers from dungeons found throughout the game on a series of objective-based grids… Where should the bosses go? How do you g",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020033/90a52983d8edc9971cda75e544b0e386bcd13f6660c0f15e98aec169a2ebda2d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020033/e1b9dea18517d21f8ab3fcb0c1aa5a28331ca33da11c354e681d79a013fadfb4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020033/959ad067a4c7699e8f1980d5ca47d97bc674c6038d1323fa023ea6e596928e09",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020033/05bfd52dd5af420dbeb284b1cc9e8a80ea831c0ea9bc6f218445ab0dcb26d0dc",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020033/0e3ab53cea0d73bc7ad270654406efd1dd11c3bf1ac4c8977b32aa410108b179",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020033/e82fd2260ccf567ebb34d41bb16a6078593add3d925e0089dbdb776a5415eeac"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000020033/Video/da26db6962cff2799dfd8db4092fd3513def28ef5b4107250a4337951a402e27.mp4"
+      }
+    ]
   },
   {
     "id": "zelda-skyward-sword-hd",
     "title": "The Legend of Zelda: Skyward Sword HD",
-    "genres": ["Приключения", "Экшен"]
+    "genres": [
+      "Приключения",
+      "Экшен"
+    ],
+    "slug": "the-legend-of-zelda-skyward-sword-hd-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000038612/63595b0826bb6ece7b95e4eb2a33e5ad0559224b350a5e2974a44f772963ae59",
+    "description": "Descend from the sky to the dangerous world below in this high-flying quest. Your adventure will lead you through perilous dungeons packed with puzzles. Each item you receive will open up even more adventure—uncover a hidden area with the flying Beetle or find a clever way to hinder enemies with a whip. Whether you are scouring for secrets, getting in some sword practice, or upgrading equipment, forge your own path in the Legend of Zelda™: Skyward Sword HD game. Master realistic swordplay that corresponds to your movements Gently swing your sword and angle your slashes to break through opponents’ defenses using intuitive motion controls*. Link’s in-game movements will correspond to the angle of each strike you make with the Joy-Con™ controller, creating immersive swordplay that relies on strategy and accuracy. Figuring out how, when, and where to strike adds a puzzle-like twist to swordplay. On the go? Soar and slash using button-only controls. You can also use button controls on a Nin",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038612/f2225747f45191a16c08304e34afdcdf6330f8c7ee414f3bd59134c247742b95",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038612/1e975f34d626a32be8ac27b1852d62f5f36eb027b3b0e22f25da9f34c3d1d1a7",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038612/c8e35dbc00b64f07d307163e213fe9f4145f6e92e9c22b78882d8d842354ce3f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038612/b32f3358c60fd83314954e442e64dc656c14def36929ca50a1b0d386a4360b59",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038612/43227f3422232ad8b1efc6342fbcecb22e5b31b8e34c048bb7b627a233f245aa",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038612/7a0542834732fbef398a8ed17167aff447e95dc768f59ddb323ea94a75aa73ad"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000038612/Video/0c2828053688bc28c8772543b007b349d2c0a0d62452806c384eb9e9d8f02a10.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000038612/Video/a0089fc26b3c1617f1cca8e230e85402f18e754b0af6e166e5f1ad65d8239e93.mp4"
+      }
+    ]
   },
   {
     "id": "super-mario-3d-all-stars",
     "title": "Super Mario 3D All-Stars",
-    "genres": ["Платформер"]
+    "genres": [
+      "Платформер"
+    ],
+    "cover": "https://www.nintendo.com/eu/media/images/05_packshots/games_13/nintendo_switch_8/PS_NSwitch_SuperMario3DAllstars_PEGI_image500w.jpg",
+    "description": "Super Mario 64, Super Mario Sunshine и Super Mario Galaxy — три классических платформера в одном сборнике для Nintendo Switch.",
+    "screenshots": [
+      "https://www.nintendo.com/eu/media/images/10_share_images/games_15/nintendo_switch_4/H2x1_NSwitch_SuperMario3DAllstars_image500w.jpg"
+    ]
   },
   {
     "id": "captain-toad-treasure-tracker",
     "title": "Captain Toad: Treasure Tracker",
-    "genres": ["Головоломка", "Приключения"]
+    "genres": [
+      "Головоломка",
+      "Приключения"
+    ],
+    "slug": "captain-toad-treasure-tracker-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000002722/7d17e538e855a6214e27ce1eb782068d09bffa6ccbc75fb7a4e61773040c1ab5",
+    "description": "Captain Toad stars in his own puzzling quest on the Nintendo Switch™ system! Our stubby hero must dodge dangers and track treasures across many trap-filled courses. Survive smoldering volcanoes, hazardous steam engines, haunted houses, and even new courses based on the Super Mario Odyssey™ game! Luckily, a second player can join in by tossing turnips at enemies. Play anytime, anywhere, and anyway you want—even in two-player mode using a pair of Joy-Con™ controllers on one Nintendo Switch system—in TV mode or Tabletop mode. You could also play alone in handheld mode! No matter what, explore each puzzling course for treasure, like hidden Super Gems and Power Stars. As you reclaim the treasure stolen by the monstrous, greedy bird, Wingo, you’ll eventually be able to play as Toadette! These tiny heroes must waddle, hide, pluck, chuck, and power-up through enemy-infested locales like towers, wild-west shanties, and Goomba waterparks—all bursting with secrets. Aim your head-mounted flashligh",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Испанский",
+      "Нидерландский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002722/bc357ae2086f43bbcaf6cef34a8caad0ddfcd739d0ea25db236a0a4b71bc81a8",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002722/72a7b70a3161a757d40571a9264444e307bdcd83a851978510ed8fa31e762a6d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002722/3b11c4d216a5c24007e1adee086f6ad32f9e7f70b2191b98c41a5f64f50682db",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002722/fc14648c12176ee5ebd6de7b099905356f07089e1250d00ded2b02233629b2df",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002722/e5c5842d404be9becd0b07658f9021326ea3af35227bdb481daff227e428039b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002722/ba17251c33d0e8c1b48b17a16154b051b5bb38ca70e774820d30ca82d3ffb73e"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000002722/Video/3847d686840a97eb5b426d2c9cd004570c230ba2a6079be49a778bc06f210021.mp4"
+      }
+    ]
   },
   {
     "id": "paper-mario-the-origami-king",
     "title": "Paper Mario: The Origami King",
-    "genres": ["RPG", "Приключения"]
+    "genres": [
+      "RPG",
+      "Приключения"
+    ],
+    "slug": "paper-mario-the-origami-king-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000029726/7f079a1e3927ea4752fb448ea7f2ccbd86933f5483ad9dd6de23ec96ed4df70b",
+    "description": "The kingdom has been ravaged by an origami menace! Join Mario and his new partner, Olivia, as they battle evil Folded Soldiers, repair the damaged landscape, and try to free Princess Peach’s castle from the clutches of King Olly in this comedy-filled adventure, only on the Nintendo Switch™ system. Master strategic, ring-based battles Line up scattered enemies and plan your attack to maximize damage with the new, ring-based battle system that requires both puzzle-solving skills and a quick wit. Mario and Luigi receive an invitation from Princess Peach to attend an origami festival and excitedly hurry to Toad Town…but something’s amiss. After investigating the eerily empty town, the duo finds a fearsome (and folded) Princess Peach—she’s been turned into origami by King Olly, ruler of the Origami Kingdom! With five giant streamers under his control, King Olly binds Princess Peach’s Castle and transports it to a distant mountain as part of his plan to re-fold the world. On his journey to l",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Китайский (упр.)",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029726/2a40327a93dcf9f68a65cdefaeac2f7d6ef2c15b1fd07c1c1b80533a6570f7e8",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029726/63e790d041c0db75ec2c5f4a5cadebbf7b99454b671e53842d59c648ddcf2f1c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029726/3d03359a28c83765b444582eb5001748e6790dcae373846b7c99fac13e0931e2",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029726/e76b968799ccae115fc0bff9e5b51c8cad851c38eccaa4e1dbf3b171a58de7c7",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029726/b8a944866fabc744da7569f6411319e8b0e785900532f47694c956155052708c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029726/a1a2513d74493235edab2d246d895ad07f4e804747b0a349075e15c551e415ca"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000029726/Video/cd518526c1955ac06a899a9bf3fbb2279c7a0f0936b5dafd67ed5d1a064039d5.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000029726/Video/d49464999c91c3a4306e88910cd1cb8b62551c1adbab81072d59b5d69937ff57.mp4"
+      }
+    ]
   },
   {
     "id": "pokemon-brilliant-diamond-shining-pearl",
     "title": "Pokémon Brilliant Diamond / Shining Pearl",
-    "genres": ["RPG", "Приключения"]
+    "genres": [
+      "RPG",
+      "Приключения"
+    ],
+    "slug": "pokemon-brilliant-diamond-and-pokemon-shining-pearl-double-pack-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70070000012398/73b9445ddfc0d8b29f2ab14a129281a3834c18f7deaa24463ac96e686358ec6b",
+    "description": "Welcome to the Sinnoh region! Rich in nature and with mighty Mount Coronet at its heart, Sinnoh is a land of many myths passed down through the ages. You’ll choose either Turtwig, Chimchar, or Piplup to be your first partner Pokémon and then set off on your journey to try to become the Champion of the Pokémon League. Along the way, you’ll run into the mysterious organization Team Galactic, and be able to encounter the Legendary Pokémon Dialga or Palkia. A double pack containing the Pokémon Brilliant Diamond and Pokémon Shining Pearl games is also available for purchase as a digital downloadable version or as a packaged version. Important: The downloadable version of this double pack includes digital versions of both the Pokémon Brilliant Diamond game and the Pokémon Shining Pearl game, and both games will be automatically downloaded to the system tied to the Nintendo Account that made the purchase. A separate download code for one of these games will not be provided with the double pac",
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000012398/98f268a8e539178302827e8bd770a3d273d1dd18890f68f87f93589f8deb4be5",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000012398/080d47d081a28d427e2cb3f4fe420a22c548caba89a169b1b68df38eedff9431",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000012398/59fa405e0614bf4a1c78336ed4bb5c318e5f57501d51d227803531461f5326f8",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000012398/62fc3af5a3307232017506346084734726ea69525df7033fff5de241e45ce0d6",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000012398/cc71fb98b8d64c0723598cde01a620afe4c3022c825a2b8956bd02efc1ee1af2",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000012398/78b175341f1bb0b931c39fe8641218b14cc4933070221b7f05d63e270d1602f9"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70070000012398/Video/a7e3d70fd4f98986ce8ce6f759f937450363bfb95e5d20329d33632b5df9ccef.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70070000012398/Video/d0a3ae8432cc287b1c9b456ab5b40816b5118317485479b6602a5e5206a77c2f.mp4"
+      }
+    ]
   },
   {
     "id": "princess-peach-showtime",
     "title": "Princess Peach: Showtime!",
-    "genres": ["Экшен", "Приключения"]
+    "genres": [
+      "Экшен",
+      "Приключения"
+    ],
+    "slug": "princess-peach-showtime-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000005022/45d91d342db7435bf142eb96e9abfe92500b21ec3130228e25b43c57cd580b78",
+    "description": "Masked villains named Grape and the Sour Bunch have taken over the Sparkle Theater and turned all of its plays into disasters! Now it’s up to Peach and the theater’s guardian, Stella, to take the stage and use the power of Sparkle to get things back to normal. Help the performers make the theater shine bright again by using Peach’s ribbon and transformations! Play like a princess and transform to save the day with showstopping abilities Within each play, Peach will magically transform to match that play’s setting. Show off fancy swordplay and slash your way through a storybook play as Swordfighter Peach, or wrangle up outlaws with a lasso as Cowgirl Peach in a western-style one. Each transformation has its own abilities to keep the action fun and fresh—one moment you may be sneaking around as Ninja Peach, and the next you may be singing as Mermaid Peach. She’s the hero each performance needs! Whisk up tasty treats as Patissiere Peach. Defend against aliens with Mighty Peach’s super str",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Португальский",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005022/840f4fbaeb0f3f265858ddaa381bcf66dba1df7a10dc094f6c1621898b938938",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005022/a508054ef41b96ca62afa8efd6112991f2b7b6b488a4e79f044bc42b2a01e697",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005022/c862226c3e1573fb511188e9d320bf8fb76b614d887be108c5a5e5809ad4f760",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005022/3c0a6d62774b9360baac243fa9770a841d63ba9ace89f2b65a0ee4b0b67bbe20",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005022/5475936b3055ba9c8ae8e6691f9199f47d188bbb2b2d05e5ed24cd3d77abd092",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000005022/e66b11e93febb8f50ecdb5be9ce1f124f18933cc1126c696bce6e12bce7897c0"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000005022/Video/5378b85ae06584e3dee91b496ada7e174097a9593cc970a2e464adbc5619b75f.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000005022/Video/ddab08d70790da41adfe962773a0eb9b4c9c035b2b7b35ea3562b031cdcd5d9f.mp4"
+      }
+    ]
   },
   {
     "id": "emio-the-smiling-man",
     "title": "Emio – The Smiling Man: Famicom Detective Club",
-    "genres": ["Приключения"]
+    "genres": [
+      "Приключения"
+    ],
+    "slug": "emio-the-smiling-man-famicom-detective-club-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000084623/e77a2f083946dba952940b8d6d9f146a8cd85b959b1e8060e62b65c4e4eba972",
+    "description": "A student has been found dead! His head was covered with a paper bag with an eerie smiling face drawn on it—much like the victims of Emio, the Smiling Man—a killer of urban legend. As an assistant private investigator, you are tasked with helping police solve this crime, which is reminiscent of a series of unsolved murders from 18 years ago. Has a serial killer returned, or is this the work of a copycat? Are these crimes inspired by the Smiling Man story, or the origin of it? Discover the answers to these questions and more as a member of the Utsugi Detective Agency in this intense story of suspicion, isolation, and fragility. Explore an interactive drama full of interesting characters Continue the adventures of the Utsugi Detective Agency with the return of familiar characters—including the returning protagonist from previous games, and Ayumi Tachibana, who is now playable in certain sections of the game for the first time in the series. Playing as the investigative duo, you’ll need t",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000084623/f4134b6daff81e785ba5a900d8d2bed5ac5d6b8dae3093d0fe8b1e614560699e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000084623/f68bb1fc83b1682a97383d35e76af9d663a174ce56c720aef27ddd9f1ef6c125",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000084623/654a69902ed8c2fcd6834c14c9b16d967f9e34725132740461b2f5aea292762f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000084623/ef372a0a0e7b9b028e805531e56a4fc2d55ef9eb77d9003d09bf7b690eef9eed",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000084623/e167f6d64555a4303f055dd1f579dbfec1b012ddc54b6f2fb085ef03fd18ec50",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000084623/bcc0ae7c87187be0304fdd470ac80054566398df1d7a72621f47e23ea0a6749d"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000084623/Video/4d68daac77cdeff7f0a8e6b8b7acf32612c08d395793dfd2d88db387486d9f5e.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000084623/Video/eb5f6b9c2b610bfb927a172e433988302e7e6500728225d9a1ef8e63574797be.mp4"
+      }
+    ]
   },
   {
     "id": "endless-ocean-luminous",
     "title": "Endless Ocean Luminous",
-    "genres": ["Приключения", "Симулятор"]
+    "genres": [
+      "Приключения",
+      "Симулятор"
+    ],
+    "slug": "endless-ocean-luminous-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000077705/6fa932eda55c5e713e339667c138a8a4009d439e5d983102cc53d4c0bb84a445",
+    "description": "Take a deep breath and plunge into the Veiled Sea: an unexplored region with discoveries that change with each dive. Encounter and learn about over 500 species of marine life—including some presumed extinct, or even mythical—as part of a secret research project to save a massive coral reef. Visit a variety of biomes, including freshwater, saltwater, and frozen environments. Uncover the Veiled Sea’s 99 mysteries by searching for buried relics, unusual sights, and anomalous creatures. You might even make a friend by inviting a manta ray or two to swim with you or a lobster to hitch a ride on your tank! What will you find on your undersea journey? Hang out and explore together in shared expeditions of up to 30 players online Wander together in groups of up to 30 with a Nintendo Switch Online membership*. Greet your fellow divers with a friendly gesture and then delve into the depths to share discoveries. As you dive, you’ll be able to unlock suit colors, stickers, and additional gestures ",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000077705/bc6b611e2db54a92a7d4f4058d374477a7dd906d88dde185598d0b87dc6c1021",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000077705/8d307b05ffe078550f1a9b9a7177bf0e517acb0e3c6d7ed7fbe98fd8eeeebb21",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000077705/cd63addec722cd666727c9adee16fdfd8391fe216c74745f803d540696856b31",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000077705/0f08909638f2dc441c3597db8a884184599eb60f9f7d6ea7f807bef4bfca747e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000077705/f056f0f5977860a48077aee1b831ab29dfe545c02f4b97170b63eb82fc40e68e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000077705/c0d6cc1eb79ae30f97a02de6cc3b6aecf6efab78fabfbe07e8ca186c7c44a36c"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000077705/Video/844be93aec7ae85336e15545450f94e9149e3d62e454ad00c03b6c979cea7a2c.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000077705/Video/6912b6153da67a84dffd7ca46ff3053625fcecad524ae8e4e47a82e09eb0a1de.mp4"
+      }
+    ]
   },
   {
     "id": "arms",
     "title": "ARMS",
-    "genres": ["Файтинг", "Спорт"]
+    "genres": [
+      "Файтинг",
+      "Спорт"
+    ],
+    "slug": "arms-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000000392/f904982d4ad208926f0ae354b7295548d37ae4389e78192fae941fbd0e94f46b",
+    "description": "Fighting superstars from around the world share one thing in common: extendable arms! So fight as never before: equip each arm of each fighter with a super-powered weapon to create a slew of unprecedented combinations. Then use simple motion or button controls to dish out highly strategic beatdowns in 1-on-1, or even 2-on-2 battles!* A chain-wielding ninja... A massive undead behemoth... These are not your average fighters! Use their incredible abilities, like teleportation and healing, to make your way around volatile stages tricked out with spring-loaded platforms, deadly traps, and more. Whether you bring the fight to your friends over local wireless* or across the world via the Internet, reach beyond your limits. This is a fighting game unlike any you’ve played before, by any stretch of the imagination.",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000392/3dd486c71b96aaffee5bc431db67a0e1971547409c416844cc3bbc20a05ab6c1",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000392/89893bea59bda4781632798621950d5fa2c9d55f8079c6b4093a029044c19c00",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000392/20744d3b9bd0bb989429a0af3baad49f322555e650c73b1952e78384e46e5cac",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000392/6461b5144e2d4ff1ae866496f0cc5e4b63398df51b13242ef3602ca0e1c739e8",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000392/82f2efc668060105935869d168d8502a6cb62015db9d51692a93457ce68716e6",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000392/004f7eecdc3bf6a4078c7f55716e4ed8241f91f5fd3bb421fe3ed38bc9e617b1"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000000392/Video/fe3f48764491dd2b6da9320c6f970ab2716f2b10933770147fdb95a05750febd.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000000392/Video/790176692410b0ff3fbb6d6d45a30da651072e62fe18ed779a543c792bfc3546.mp4"
+      }
+    ]
   },
   {
     "id": "mario-golf-super-rush",
     "title": "Mario Golf: Super Rush",
-    "genres": ["Спорт"]
+    "genres": [
+      "Спорт"
+    ],
+    "slug": "mario-golf-super-rush-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000038622/af5246b2f01dee8111a70bcb3f556e65a492801d6677d0ab0f17b566a7b0285b",
+    "description": "Hit the green with up to four players locally* or online** and golf with friends from the Super Mario™ series like Mario, Peach, Yoshi, and more! Modes range from Standard Golf to the energetic Speed Golf and an exciting Golf Adventure. Simple motion or button controls make it easy for both new players and seasoned pros to drive and putt. Pick up the pace in Speed Golf and Battle Golf Tee off at the same time with up to three other players* and race through the course to get your ball in first. Mayhem is par for the course as you hinder your opponents with dashes and Special Shots. Yoshi can dash atop a giant egg and King Bob-omb can pelt the green with explosions! In Battle Golf, watch out for obstacles like Thwomps, Chain Chomps, and banana peels as you navigate the neon-themed Super Golf Stadium. Rise through the ranks in Golf Adventure Enroll your Mii™ character in golf training at the famous Bonny Greens country club and go from beginner to pro! The stakes are high—you must also w",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038622/e4ffb9da390e0a8c300cb95851dd58615e0567f0e1d25f95f4061202b320b1fe",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038622/999445cd526cd1d055e44879aaa7610dd666c1390ae3237f36adf06209f8a20e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038622/6a0ff92d949c16029c35ac9ddcf47a661bcfeb158543769bf8ad166163d280ce",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038622/ec315c889d7529ac87575d6eb6bb07b3dbcd4b946241c79e285eb737c92ad4ea",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038622/ff15c5d4814187fae399cf7b92b253d864da409af367119a3956a3609b2f99c4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000038622/a0f7308ef01901623453e0ed7ae30a97e4389a358ed825e07ae3f9af83fa8ef1"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000038622/Video/6e0a966724a1b3a4ee6516b35e8b2df22b3dbb0d91122b22ca39b5a46b643ca2.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000038622/Video/5580d4959e9acb09070057f40746173b889d110750f4b279c0f32899de8bb65d.mp4"
+      }
+    ]
   },
   {
     "id": "mario-strikers-battle-league",
     "title": "Mario Strikers: Battle League",
-    "genres": ["Спорт"]
+    "genres": [
+      "Спорт"
+    ],
+    "slug": "mario-strikers-battle-league-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000049936/c280b6843af262757f041d2aa3543992ec076b97545abea4dbadda797d9056fc",
+    "description": "Introducing Strike, a 5-on-5, soccer-like sport with no rules! Get gritty and try to score the most goals by tackling enemies, using items, and pulling off score-boosting Hyper Strikes. Super Mario series mainstays like Peach, Toad, and Yoshi put their cleats (and stats) to the pitch and will stop at nothing to score. Customize your characters with gear that can augment their stats and appearance. Take the carnage online* or pass the ball to players locally**—just look out for the electric fence. Join an online club to push and shove your way up the ranks Band together with up to 20 strikers online* and compete against other clubs for points. Find the right club for you, team up with friends, and bring your own striker style to the table. Strive to become the world’s top club each season! Pummel the pitch with up to 8 players Up to eight players can go for the goal on one Nintendo Switch system locally**. With online* and local wireless**, a player can bring along a secondary striker o",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049936/b251b331f6d0f691121d1df78f9461c66c7537013205a60af431bb33206d454f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049936/197c3c4a052ac6990e96c5827f67a4a2631c6853331007a2cda87851500f50ec",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049936/ce363f4712ccdad748af43d96e13a1c3260912d920a2b9bda93ac67aff02d619",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049936/f2678b33615746fb4e0bb0ab7d91404e726ad1e59623434eff83ff30392943dc",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049936/646ea61ae1da2ed1b87ade13d115cc61a5840e8d4c1d5502ea8db3708f253341",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000049936/1f3bcb3dc0d91c95af22b2e25d3f5e5e6eb26b8aa38c58c1b7212d94a7d9c708"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000049936/Video/b6154c60387f6bdc500eb069f7cf9ca61c046b167c79648f99804df1cc7cc6a2.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000049936/Video/6f89add2b465374f087dfc6280d4237765767308b0de99a5aaa4664bb06eee19.mp4"
+      }
+    ]
   },
   {
     "id": "warioware-get-it-together",
     "title": "WarioWare: Get It Together!",
-    "genres": ["Головоломка", "Мультиплеер"]
+    "genres": [
+      "Головоломка",
+      "Мультиплеер"
+    ],
+    "slug": "warioware-get-it-together-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000042929/b572221a658515d2bf2c10961c049727eb147a75290b7a134d4d659f86dc6912",
+    "description": "Take on over 200 quick and quirky microgames—solo or with friends*! What is a microgame? First, choose from a kooky crew of characters, each with their own distinct abilities. Then, short-and-sweet instructions will appear on screen. Finally, use your character’s ability to follow instructions and complete the microgame within a short amount of time. For example, choose Wario, see “Tweeze!,” then use his dash to pull out a statue’s armpit hair! Find a friendly frenzy with a mountain of microgames Play through Story mode (alone or with a second player) and take on microgames to help Wario and friends escape from a bug-ridden video game. Microgames are divided into categories like Fantasy and Nintendo Classics—successfully beat enough microgames in a row to progress through the Story and unlock more characters and modes. In Variety Pack, test your microgame meddle against up to three other players* in several fun and competitive party games (volleyball, anyone?). Get a taste of WarioWare",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042929/d759061e0147865131ca3febc084e16cf03bd8ccbf63a319efe250642b1b4842",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042929/155034ee11de7d7cd7069d653e73fdae40a4768634434fd5ce697ed89d8e1d07",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042929/2eeddb84bd303584112c38fe3a13c8ba034072284f0821f3935bb272fbf6838a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042929/2d163623049df2ad3c125875a313f21df8f1c03b08d22bac189c7bdaa8ca316d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042929/ae56a0c7b34e7108c8364ffac6c67055adc9f980f82bc81a7e70252a73a3055e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000042929/f6b898a9f358e84fbf2e55a8b0413f5dcf664da0e8f211a14be815c727a69180"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000042929/Video/5a37ac6218e1618eec5f01569aa54707c1542bee9085c669b409aab8914745d0.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000042929/Video/ec1b41c7ca0457682193872242ae6c14724582ec129f65e78792af797e91ea63.mp4"
+      }
+    ]
   },
   {
     "id": "cadence-of-hyrule",
     "title": "Cadence of Hyrule",
-    "genres": ["Рогалик", "Приключения"]
+    "genres": [
+      "Рогалик",
+      "Приключения"
+    ],
+    "slug": "cadence-of-hyrule-crypt-of-the-necrodancer-featuring-the-legend-of-zelda-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000021364/e634f0b1b09278f6f10f76df203683873c1c00aa8a946cee36e068792a99dc9e",
+    "description": "In this rhythmic action-adventure from Brace Yourself Games, you can enjoy the gameplay of Crypt of the Necrodancer in the setting of The Legend of Zelda™ series. As Link—or even as Princess Zelda—you’ll explore the randomly generated overworld and dungeons on a quest to save Hyrule. Every beat of each remixed, The Legend of Zelda tune is a chance to move, attack, defend, and more, so stay one step ahead of each enemy and boss…or face the music. From modern-looking Lynels to the Hyrulean Soldiers of old, you must master the instinctive movements of each pixel-art enemy, and strategically outstep them in rhythmic combat. So equip yourself with an arsenal of iconic Legend of Zelda items, as well as the spells and weapons from Crypt of the Necrodancer. You must be prepared to face Hyrule’s most wicked bosses, which have been transformed by magic, granting them mighty, new forms!",
+    "languages": [
+      "Испанский",
+      "Французский",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000021364/4425bfc566efc5cc4550fc3af4de06cf1684bfa783593209ff11bc76d4a06857",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000021364/2cb3febaafb22e2db34cfe400e5dfabbc7f036115bdd56aaf8a53ed5141e9dc9",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000021364/555d8cd694971f33c03c08ccefc5bc664705a3b692a31ddad9ddf07802c6e856",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000021364/313a8f483a53f196b5472b4587ded3c185ebd2d6b285b699b9fd616f808fb77f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000021364/dfdadccab44d829ccfa77d5f1a00a2cdb6200efc366377b597f832fba5f378c0",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000021364/522377693b37974afbc93d085bc740675a13e5d1541b0f63f9e58e45be1c8054"
+    ]
   },
   {
     "id": "advance-wars-re-boot-camp",
     "title": "Advance Wars 1+2: Re-Boot Camp",
-    "genres": ["Стратегия"]
+    "genres": [
+      "Стратегия"
+    ],
+    "slug": "advance-wars-1-plus-2-re-boot-camp-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000064132/cf6a52d93890df44059d7ba1376beec19155112c7b9cff000ba10eabea0f6ecd",
+    "description": "Lead Andy, Max, Sami and other colorful Commanding Officers in a fun turn-based strategy game. Your expertise is needed as you move land, air, and naval units across the game map. Call upon your Commanding Officers for help—each has their own specialties and powerful abilities. For example, Andy can repair units while Sami can boost the abilities of troops. Keep an eye on the game-changing terrain and weather as you lead a variety of units across multiple maps. This from-the-ground-up remake features two campaigns that cover the events of Advance Wars and Advance Wars 2: Black Hole Rising! Recruit some friends and see who the superior strategist is When you aren’t busy planning through the two campaign stories, flex your strategy chops in Versus Mode*. Up to four players can test their wits on dozens of maps. Each player can choose one of the many Commanding Officers from either campaign and strategically use their unique abilities to turn the tide.",
+    "languages": [
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Нидерландский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000064132/b1396b6df591119d3e90f80966c9f05f3599a725a9cd627340c9dcb5f42c9f2b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000064132/eb4aa590f27cf8dc2606c0cd5e64be2a5e2f84d14347337ab03f2bea2aea4175",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000064132/dec00c1715b116a428b65bf6c5e7d0a329cdc2437d951182f419c28b0e80cca2",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000064132/4b5329eb052003fd932fa2fcdd490dabc9e722f2e31734907d068f6174aaed8c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000064132/69d8562cda3a8eef81a9c5bbd2195776e2023784d8a45098bc32fce3997e6500",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000064132/cd86ad92c9b98e3533de12dd683331e44d13fdd6aac235545a23df55923cf98a"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000064132/Video/43b4481cc18522db2716a80a8ba70a55452edb5e7624e941c19040195e25596b.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000064132/Video/5285b2498a84f60d103d80bac3dfad78ad92953f0240ba823f98f46d5edb3676.mp4"
+      }
+    ]
   },
   {
     "id": "clubhouse-games-51",
     "title": "Clubhouse Games: 51 Worldwide Classics",
-    "genres": ["Мультиплеер", "Головоломка"]
+    "genres": [
+      "Мультиплеер",
+      "Головоломка"
+    ],
+    "slug": "clubhouse-games-51-worldwide-classics-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000029716/6d0cf8758e634a00d201ce0784e48f13c643b1b935f286d82689bf0a56a1f5e6",
+    "description": "Play and discover 51 board games, tabletop games, and more all in one package—Clubhouse Games™: 51 Worldwide Classics. This diverse collection includes games from all over the world across multiple genres, from familiar favorites like Chess to international hits like Mancala that have been around for 100s of years! Play on the go, on the TV, with friends in-person or online*, with one Joy-Con™ controller per player** or sharing the touch screen, and even across the screens of multiple Nintendo Switch systems with Mosaic Mode***! In this mode you can build dozens of Slot Cars racetracks or turn a pond into a river for more fishing fun. Competitive players and board game enthusiasts who want to improve their skills can challenge multiple difficulty levels of CPU opponents, collectors can unlock trivia facts about each game, and beginners and game masters alike can go for a personal best! Get a taste of some of the games included in the Clubhouse Games: 51 Worldwide Classics game by downl",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Нидерландский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029716/e6f1c56bae41e1bee50dae2cd701bf31b188ccff4968ddbad7a95bdfa08f0e11",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029716/b73183e4ab8c7d0d6d2db754ce7c135db50b3a5e50b64302eab6bbe22a905507",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029716/2068063d9b08d889c418d88136aa904f2100812b9c284fea47d5723bdc65e0b7",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029716/455ee9ac9fd79f43c651266a9a285c4f3b6897a2b28c9e39340b150cb30de046",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029716/6ebc0fefe60247a9bb249ccebb73ebd2f26add2c7f39178ff5c35d129c022264",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029716/5c0596d1489ec253b0dc65c0991f76bea4e959ef3364fddfc3a7974393c522c1"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000029716/Video/a1f747a0e471484a8cdf967446dbd6397193bc54e3c396ea42fb05d7750538d8.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000029716/Video/7c82aaaef999e8c1540bb3c549f9ea4d183a490af137ee2709dc56e049c8fecf.mp4"
+      }
+    ]
   },
   {
     "id": "minecraft",
     "title": "Minecraft",
-    "genres": ["Песочница", "Выживание"]
+    "genres": [
+      "Песочница",
+      "Выживание"
+    ],
+    "slug": "minecraft-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000000964/a28a81253e919298beab2295e39a56b7a5140ef15abdb56135655e5c221b2a3a",
+    "description": "Minecraft is a game about placing blocks and going on adventures. Explore randomly generated worlds and build amazing things from the simplest of homes to the grandest of castles. Play in creative mode with unlimited resources or mine deep into the world in survival mode, crafting weapons and armor to fend off the dangerous mobs. Includes Super Mario Mash-Up and more!",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000964/94d3ce6833675dc3266b98aa756b14d0a5e634c5db5bbbd81d294b7be4a8c4e8",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000964/b23676caba30e73eb5097f21f8d6e7b269700a51be6c0f7d6ac42bb06b856215",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000964/f38453ba284ae7079907906edd934132cfb9551cd4de07928a025538d27c91ed",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000964/fe30a072a38e1c83abca8ad0987d40cb054da8bdb684d8b59562e07aaceb1e84",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000964/e7082dff513211e2bec6facddfc66576edaf4b62086116e6290828f8075c95aa",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000964/4ebc72cce174b6cc6b57748e842bfd11e6e0dcbaab88d89818c6a5dbe9a9c5c8"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000000964/Video/a2761b7c2a1626561589be1efdebc15d8803ba2bf3fc570c81e50614ac2e5187.mp4"
+      }
+    ]
   },
   {
     "id": "hades",
     "title": "Hades",
-    "genres": ["Рогалик", "Экшен"],
-    "steamAppId": 1145360
+    "genres": [
+      "Рогалик",
+      "Экшен"
+    ],
+    "steamAppId": 1145360,
+    "slug": "hades-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000033131/dbc8c55a21688b446a5c57711b726956483a14ef8c5ddb861f897c0595ccb6b5",
+    "description": "BATTLE OUT OF HELL As the immortal Prince of the Underworld, you'll wield the powers and mythic weapons of Olympus to break free from the clutches of the god of the dead himself, while growing stronger and unraveling more of the story with each unique escape attempt. UNLEASH THE FURY OF OLYMPUS The Olympians have your back! Meet Zeus, Athena, Poseidon, and many more, and choose from their dozens of powerful Boons that enhance your abilities. There are thousands of viable character builds to discover as you go. BEFRIEND GODS, GHOSTS, AND MONSTERS A fully-voiced cast of colorful, larger-than-life characters is waiting to meet you! Grow your relationships with them, and experience thousands of unique story events as you learn about what's really at stake for this big, dysfunctional family. BUILT FOR REPLAYABILITY New surprises await each time you delve into the ever-shifting Underworld, whose guardian bosses will remember you. Use the powerful Mirror of Night to grow permanently stronger,",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Русский",
+      "Китайский (упр.)",
+      "Португальский",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000033131/2a8ec2edcb7e498d599f21aa937baa5c39ff14a8b0d1f489c685b3a6eb52c37b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000033131/93004a4a44bcf83c5b6a62b0f5a4c974b1e44f7d03d2299646f5ff4f6fac34fd",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000033131/9f894117ca190661e8c377dc0de57b16a911ca2d46fbd5e09b32b751ac83bbae",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000033131/5521882ad669c26da844b4668eb7e9c754d157211d5b992b549b0fb9592e91fc",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000033131/bfb04be87f9f727e319a75857b4cbb894d288c90c6ecb0a5c4003b30b3dcf9de",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000033131/b87b3c2d336d32ea15d7b890689e71f670f81e158705b50b5f7bbd9ed2e4da3b"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000033131/Video/0bb79dac0351020d6cc885d2abe4414c01e89e51c6052d1dd494fee100fe43f2.mp4"
+      }
+    ]
   },
   {
     "id": "hollow-knight",
     "title": "Hollow Knight",
-    "genres": ["Метроидвания", "Платформер"],
-    "steamAppId": 367520
+    "genres": [
+      "Метроидвания",
+      "Платформер"
+    ],
+    "steamAppId": 367520,
+    "slug": "hollow-knight-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000003208/4643fb058642335c523910f3a7910575f56372f612f7c0c9a497aaae978d3e51",
+    "description": "Hollow Knight is a classically styled 2D action adventure across a vast interconnected world. Explore twisting caverns, ancient cities and deadly wastes; battle tainted creatures and befriend bizarre bugs; and solve ancient mysteries at the kingdom's heart. Includes free content packs! All new quests, boss battles and secrets! • Hidden Dreams: Mighty new foes emerge! New Boss fights. New Upgrades. New Music. • The Grimm Troupe: Light the Nightmare Lantern. Summon the Troupe. New Major Quest. New Boss Fights. New Charms. New Enemies. New Friends. • Lifeblood: New mapping tools. New Boss fight. Upgraded Bosses. New Music. Hidden Extras! • Godmaster: Take your place amongst the Gods. New Characters and Quests. New Boss Fights. Hidden Surprises! Game Features • Classic side-scrolling action, with all the modern trimmings. • Forge your own path! The world of Hallownest is expansive and open. Choose which paths you take, which enemies you face and find your own way forward. • Evolve with pow",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003208/50162a28f3e73c7e80021d799acce991a0b051105f209565088cd254a2a986d1",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003208/208c3efdf8bf7cb5ba1f2154f5508d97af71b7853dc8e7eff302d3b1804bb178",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003208/6266f71028d118acbc56f2952106b99b8a81de0c4d80db5729db2f2d8c48b15e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003208/ddcf359a6e8a2bb8b2eabf9fc26b9511b047745320c2d56aeabf24222f0967fc",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003208/c9eaec86c13661401717a75546d7e6af55fa0da8b3d3e41e9d58b0c037cc7de7",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003208/93309648ca2cf8d7a269da8f3deb386833497d857e8344d339caf3f81fc8a2f1"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000003208/Video/63526ed42fe0d90808c0d812ae19fc708caf7db6a84fdf13827c586225bdb95b.mp4"
+      }
+    ]
   },
   {
     "id": "celeste",
     "title": "Celeste",
-    "genres": ["Платформер", "Инди"],
-    "steamAppId": 504230
+    "genres": [
+      "Платформер",
+      "Инди"
+    ],
+    "steamAppId": 504230,
+    "slug": "celeste-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000006442/691ba3e0801180a9864cc8a7694b6f98097f9d9799bc7e3dc6db92f086759252",
+    "description": "Help Madeline survive her inner demons on her journey to the top of Celeste Mountain, in this super-tight, hand-crafted platformer from the creators of multiplayer classic TowerFall. • A narrative-driven, single-player adventure like mom used to make, with a charming cast of characters and a touching story of self-discovery • A massive mountain teeming with 700+ screens of hardcore platforming challenges and devious secrets • Brutal B-side chapters to unlock, built for only the bravest mountaineers • IGF “Excellence in Audio” finalist, with over 2 hours of original music led by dazzling live piano and catchy synth beats • Pie The controls are simple and accessible - simply jump, air-dash, and climb - but with layers of expressive depth to master, where every death is a lesson. Lightning-fast respawns keep you climbing as you uncover the mysteries of the mountain and brave its many perils. This is it, Madeline. Just breathe. You can do this.",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000006442/4f74fbbab423aba0acc28f954643f112946a9c9318e9543fd1ddea4f863fea81",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000006442/dd649ca9811831baff09db2e1adbab93f9ac2bbe058d76759c1aef8a2b20b2a6",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000006442/1e79086b6e592aced95d11da2481212b9819d7b51df315d16b577bd1236e1f4a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000006442/5427aef20c3e611418739fa0f497eb1196f599b7cf03b07b13bc4bc8c41f8569",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000006442/79be8902941947e79b8b86008aaa5beb960b1a5f97500b126772dc11d5146236",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000006442/fc250befc44966777a68ceeeaf1f9770ccc911e9c2cc8c5f31e7d1c43b90628d"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000006442/Video/714ffd640f4263a5ed652e947797fca9da3a33519affae408b5e43d87699b45f.mp4"
+      }
+    ]
   },
   {
     "id": "stardew-valley",
     "title": "Stardew Valley",
-    "genres": ["Симулятор", "Инди"],
-    "steamAppId": 413150
+    "genres": [
+      "Симулятор",
+      "Инди"
+    ],
+    "steamAppId": 413150,
+    "slug": "stardew-valley-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000001801/7aa9c6cf5e7d4cecf481f18b1d7a9d79e7aab85045b22203effb2dda409bc5b7",
+    "description": "You’ve inherited your grandfather’s old farm plot in Stardew Valley. Armed with hand-me-down tools and a few coins, you set out to begin your new life. Can you learn to live off the land and turn these overgrown fields into a thriving home? It won’t be easy. Ever since Joja Corporation came to town, the old ways of life have all but disappeared. The community center, once the town’s most vibrant hub of activity, now lies in shambles. But the valley seems full of opportunity. With a little dedication, you might just be the one to restore Stardew Valley to greatness! Now with Multiplayer! Invite 1-3 players to join you in the valley! Players can work together to build a thriving farm, share resources, and build relationships with townspeople or each other. As more hands are better than one, players have the option to scale profit margin on produce sold for a more challenging experience.",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001801/6016d2f6d874ad4a1063a28181597427f6fe9ee207ce3c8351c10dda377b3bb4",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001801/dcd6f1feda032d04e7220e97e24d93d1f9c963285c88bd8e81e06a20d193054c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001801/767ac7ae1903bc92ab31b2e131d422c0f8dc9912fd52ce51afc984b6b6974e83",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001801/d76a54c456854df9c9a5059eac394d744aa73fe1d7f391cf79b8a4b73bd7298b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001801/9c33645aee20fb323e579cd75036df000f2322de1be04662c989d42047ffbfdb",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001801/a14b2ba7d7d59e9ab25a74871d4d41f83527cba7485cd024bbc518c1433932c0"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000001801/Video/30c8930971a2d91628bd3cc32d277ff0c798bb1ab8fda706bfa9c7c3a3ad06ff.mp4"
+      }
+    ]
   },
   {
     "id": "dead-cells",
     "title": "Dead Cells",
-    "genres": ["Рогалик", "Экшен"],
-    "steamAppId": 588650
+    "genres": [
+      "Рогалик",
+      "Экшен"
+    ],
+    "steamAppId": 588650,
+    "slug": "dead-cells-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000007706/bb0e6f620098683ff06d306700a18c945adbcc897aa4cc65f41f97dd69621745",
+    "description": "Dead Cells puts you in control of a failed alchemic experiment trying to figure out what's happening on a sprawling, ever-changing and seemingly cursed Island. Immortal but crippled, your last resort is to take over bodies in order to move, explore… and fight. While you may well be immortal, the corpses you possess are not. Each time your host is destroyed, you will be sent back to the dungeon to find yourself a new one and start again... Experience a Roguevania, mixing an interconnected world, branching paths and unlockable skills with the constant adrenaline-pumping threat of permadeath. No checkpoints. You either vanquish the final boss in one go or you try again. However, you keep some of your progress for successive runs new paths you’ve unlocked, access to new levels, mutations, abilities and weapons. Tough but fair combat, responsive controls, challenging foes, and of course, the emergency panic roll to get you out of trouble make for a visceral and cathartic action game.",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007706/e1715071794add48c2fe32400feb710c083df9985e049f936fcb7ed6be899202",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007706/0984cd2c147cfaf63ff3847cb3157f471a59b535c974f2965b5fa4c84186e70d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007706/e88a9f66fc974e23a66e0d60f3cc1e6d98c5d6ecd2d095769ba16b539f3555e5",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007706/d446266bc0578dc3a19e41cc8350c6ac9c0dda4470b1e98bf2f8b73167070667",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007706/6cfc5543c5ead4cf75436c0fbb7261b25e583ec2368f3fbfa6b4e19e03933e6a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000007706/10fa342780c703524b222ab0b36620ec01bd4361028e81c48fd1d604cbca5b24"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000007706/Video/f7e0a7f6c006e42c6b4a7c2966b3261e8eb6aa361219511884c85018d324b2ca.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000007706/Video/93faf40a71e1cbec686b55fbc840a3460067a560e2084d4ccb9b96dfc0e9b7a0.mp4"
+      }
+    ]
   },
   {
     "id": "cuphead",
     "title": "Cuphead",
-    "genres": ["Экшен", "Платформер"],
-    "steamAppId": 268910
+    "genres": [
+      "Экшен",
+      "Платформер"
+    ],
+    "steamAppId": 268910,
+    "slug": "cuphead-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000016330/d94d2186ef03c930392253c83c84af0c73b7e57cd902a526b09b4155a25930fe",
+    "description": "Cuphead is a classic run and gun action game heavily focused on boss battles. Inspired by cartoons of the 1930s, the visuals and audio are painstakingly created with the same techniques of the era: traditional hand drawn cel animation, watercolor backgrounds, and original jazz recordings. Play as Cuphead or Mugman (in single player or local co-op) as you traverse strange worlds, acquire new weapons, learn powerful super moves, and discover hidden secrets while you try to pay your debt back to the devil!",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000016330/28b61e16dfaa8dc0fbaa1f4777a3db884d6be95e653c4d4a79038b7860d063de",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000016330/4723f0435692d3f39b85be5a89c63b7ca03851887928e14e0e2fcbe8b922a904",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000016330/a478c29325f14b5bdae8402b0fd0f6be8de7af5e2337fd9dadb3d6cdfc9d2f7c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000016330/670082604c93146cd94e427756772337cc42c6f2fe13ecc4813e265e457694cf",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000016330/0b9fc014405cb5d814349e429f0b832671bac319f629b70d91a3d3f6a540b408",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000016330/c7a66066dacc849b6ed5cb800befb356c5866b0d3492098f39ce16dbad8018c2"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000016330/Video/1a83285179a8f033bf750b133a1d9d2517259428b89e359199b96221aadbcdb8.mp4"
+      }
+    ]
   },
   {
     "id": "undertale",
     "title": "Undertale",
-    "genres": ["RPG", "Инди"],
-    "steamAppId": 391540
+    "genres": [
+      "RPG",
+      "Инди"
+    ],
+    "steamAppId": 391540,
+    "slug": "undertale-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000009921/44bea8c565db26c0c470a6325a47c9ea031633945cb91e4b5e1b1a39b01a2cdb",
+    "description": "The world-famous indie RPG UNDERTALE comes to Nintendo Switch™! Fall into the underworld and explore a hilarious and heartwarming world full of dangerous monsters. Date a skeleton, dance with a robot, cook with a fishwoman...or destroy everyone where they stand. The future is yours to determine!",
+    "languages": [
+      "Японский",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000009921/11517166af9b79aaa7cf2cfcf59030ceb8c52aea41fb725fda0266196a453458",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000009921/0a9194c2df87a1a28b9b55dea51f52089bb35f0b72e4f9f9d8cec4689e4e99af",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000009921/6be916348c9b932c1fa51b871f3dd8f2c46174be96c0b37a89858f6701e78548",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000009921/142a5a615f4b9e329526136bce6409ec11589878d7b87f4beb95f4e17e26cb7c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000009921/f5f12d684dc617360c921de1c5f40708e77cf382e8b0887e43e2be1e609fd072",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000009921/6d52b2c1f1b0513e7c1c0242ec922f978c0d592e601ca1d23f6f68aa9079723b"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000009921/Video/66e0b4f09f4a4f306bdc4df213c9a6b76c5d5e8520e59586553f389b391313ca.mp4"
+      }
+    ]
   },
   {
     "id": "terraria",
     "title": "Terraria",
-    "genres": ["Песочница", "Приключения"],
-    "steamAppId": 105600
+    "genres": [
+      "Песочница",
+      "Приключения"
+    ],
+    "steamAppId": 105600,
+    "slug": "terraria-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000001702/dac3a26570b5ca1ddf703bf0add7cc7c527f71a2b56521baf69e20c7a573c610",
+    "description": "The world is at your fingertips as you fight for survival, explore for fortune, and dig for glory. Delve deep into cavernous expanses, test your mettle in combat, or construct your own city! Terraria offers more than ever - including the brand new 1.4.5 Bigger and Boulder Content! Presenting an impressive catalogue of 5,000+ items, 25+ NPCs, and 400+ enemies and blending elements of classic action games with sandbox-style creativity, Terraria is truly a unique adventure! The latest content update includes: NEW 1.4.5 CONTENT: - Dead Cells crossover content – new weapons, combat accessories and more! - Iconic Pals from Palworld have arrived in Terraria! - Fifteen new furniture sets. - Five new types of boulders — watch your step! - Four new transformation mounts. - New whips and Summoner prefixes. - New Kites, critters, and decorative features. - And so much more to discover! NEW WORLD SEEDS TO DISCOVER: - A new Skyblock world seed. - A new world creation menu allowing you to mix and mat",
+    "languages": [
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Русский",
+      "Португальский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001702/4534cac459d3558210a014d14a0fe2c14565d6190bb6af99c2348d0ad49acf48",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001702/98b63be385ff5d58e40b5c61fabe59669a75faddad12b6d99a420000535d342b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001702/cdc0c9e60983f85fd619814dc9cc44450cb9212ea855f4940e407f18daecb0d6",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001702/8f0f02166358699e3573df9e031a62abea878d70e62cb72bcd67b7ea853add25",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001702/355b9a6947a75d9aa52152605e65e001c579ed8814c5437312ff24324bbdf98e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001702/68c3567752f7ca5bb6897e081b82f0c02dee8b13fc09c8205eb6dc13b0fb9dd1"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000001702/Video/c8d6ea1e06d26b4e5cf292cbcbfabd111cabe17185eb927624826323766644a7.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000001702/Video/a39cee9d6ce4db5b4e26d28954f5cfbc155c51df7ff84b81cddbd676edacea44.mp4"
+      }
+    ]
   },
   {
     "id": "doom-eternal",
     "title": "DOOM Eternal",
-    "genres": ["Экшен"],
-    "steamAppId": 782330
+    "genres": [
+      "Экшен"
+    ],
+    "steamAppId": 782330,
+    "slug": "doom-eternal-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70070000011025/09fde58766118f7aec9f6ff30f3a8d6e7ba37ace336e79097643431c911d99c1",
+    "description": "DOOM® Eternal, the award-winning game and “one of the best first-person shooters ever” according to GameRevolution, is coming to Nintendo Switch. Developed by id Software and Panic Button, DOOM Eternal is the direct sequel to DOOM®, winner of The Game Awards’ Best Action Game of 2016. Hell’s armies have invaded Earth. Become the Slayer in an epic single-player campaign to conquer demons across dimensions and stop the final destruction of humanity. The only thing they fear…is you. Features: Slayer Threat Level at Maximum Experience the ultimate combination of speed and power in DOOM Eternal—the next leap in first-person combat powered by idTech 7. Armed with a shoulder-mounted flamethrower, wrist-mounted blade, upgraded guns, new abilities and more, you’re the greatest demon slayer in existence. Push-Forward Combat Take what you need from your enemies. Glory Kill demons to recover health, incinerate them to receive armor and cut them down with the Chainsaw to stock up on ammo. Motion Ai",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Русский",
+      "Китайский (упр.)",
+      "Португальский",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000011025/3369fd0d77e2859b085ec197b55d169a0313611306605db4dd9dbb652d2c9c24",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000011025/d1ea64e3f09548e5148c3cc165a6b27b22a44f30fd9a7fb455d2e37b65509cbf",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000011025/3bc43f02601c55714bc5f62260c2fedda63ec6c089bf52f163ef9289e5aa5744",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000011025/17dbf4726676a7dec8a5362f95a692222b1b4e68a2a851a6c1e7c705fe080077",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000011025/6edcf1c1ef3fbe458140bbb2e91cce8f02f40c500ef746726f2740b57819bc00",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70070000011025/500f18b19b7c68260eb18a0443bb1c5016188c50460eb821afe5113ab33f6198"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70070000011025/Video/d203b802916e130836fa24fac88dc15ec2885256ee604d63540eead10bb5c108.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70070000011025/Video/2431a7c6edc18e9c72b270a0034b98b59d4780f7a82ef3af260bd5dcb066a62e.mp4"
+      }
+    ]
   },
   {
     "id": "the-witcher-3",
     "title": "Ведьмак 3: Дикая Охота",
-    "genres": ["RPG", "Открытый мир"],
-    "steamAppId": 292030
+    "genres": [
+      "RPG",
+      "Открытый мир"
+    ],
+    "steamAppId": 292030,
+    "slug": "the-witcher-3-wild-hunt-complete-edition-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000020983/326d245efb39160ec86f1f48f7808179033b0d1ddef655b85510eb993c1ec1dd",
+    "description": "If you own The Witcher 3: Wild Hunt on Nintendo Switch™, you’ll be able to claim The Witcher 3: Wild Hunt — Remastered for free on September 29 on Nintendo Switch™ 2! Discover the definitive version of this dark fantasy RPG, with improved visuals, combat, controls, skill progression, and much, much more. ABOUT THE GAME You are Geralt of Rivia, mercenary monster slayer. Before you stands a war-torn, monster-infested continent you can explore at will. Your current contract? Tracking down Ciri — the Child of Prophecy, a living weapon that can alter the shape of the world. The Complete Edition contains the base game, offering a huge, over 100-hour long, open-world adventure, as well as both of its massive story expansions: Hearts of Stone & Blood and Wine worth an extra 50 hours of gameplay! It also comes with all additional content released for the game, alongside new items including swords, armor, and alternate outfits inspired by The Witcher Netflix series — and more! PLAY AS A HIGHLY T",
+    "languages": [
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Русский",
+      "Испанский",
+      "Португальский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020983/8221f67909b0f5e770753e977e6fa7fd663cfefd024f72d824ea93562b017b22",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020983/e7fa0ae2a7450ae693b6bbeeb1d34c1ad26ef7605d5918adcb9a824cbd2bfee0",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020983/37ee63dc7549677589a6e490f16ae1e958254efeeb775807f021a7e2873a1b3c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020983/65ce21f4dad5a8bb6259f68d854e8dcd213a5bf2431bdc248e039995db18fc7a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020983/b5998fde8750440faa2038ffc0a077c7e40f7a6717a5ad84ec07624982677879",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000020983/98d393b7411fa4a22433a2dbb60ea82085f2b97ae5dcff214f004ae16011af01"
+    ]
   },
   {
     "id": "skyrim",
     "title": "The Elder Scrolls V: Skyrim",
-    "genres": ["RPG", "Открытый мир"],
-    "steamAppId": 489830
+    "genres": [
+      "RPG",
+      "Открытый мир"
+    ],
+    "steamAppId": 489830,
+    "slug": "the-elder-scrolls-v-skyrim-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000001369/3a41386d4b0999365727a21cc5c13853cfc244abca39b689bb79a339601e48c3",
+    "description": "Winner of more than 200 Game of the Year awards, The Elder Scrolls V: Skyrim, the open-world masterpiece where you can be anyone and do anything, now allows you to go anywhere – at home or on the go. Skyrim® brings to life a complete virtual world for you to explore any way you choose, including all-new features like motion controls, plus outfits and gear from compatible The Legend of Zelda™ amiibo. Take down enemies with the Master Sword, protect yourself with the Hylian Shield or look heroic in the Champion’s Tunic. The legendary freedom of choice and adventure of Skyrim is realized like never before. Dragons, long lost to the passages of the Elder Scrolls, have returned and the future of Skyrim hangs in the balance. As Dragonborn, the prophesized hero born with the power of The Voice, you are the only one who can stand amongst them.",
+    "languages": [
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Русский",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001369/8909562723f8eb56a8e3d2c3d6d932024bb18634fbb823eb1aead793d97aff04",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001369/2e004e7b6c7e84b891fad2858d0591e4121dfaaf0e04eb44b2a7f340b333924d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001369/094f90717638a7b5c4e6324dd7d9379eee7b76f10f9afd27cae936f67f20c20d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001369/9c462bf8e08cddf64622e0256a27cd35ebf103df4629d15ff8a28c71de9477d7",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001369/8bfe7cb834a87aed7a23108af3a65e29379b8afc1a6ba7c419b08008b8322546",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000001369/090429692d021efb94a109c3b43e8700d742cfb36d75d4003cfce9e9495709b1"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000001369/Video/234eaa659f75c1fc665f66855778cd85eba6cc3e90468c7bedd9093494bdefbc.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000001369/Video/08218a165525e4718fd577afc5e4717099650318acba31fa1b31b174a4f2b526.mp4"
+      }
+    ]
   },
   {
     "id": "monster-hunter-rise",
     "title": "Monster Hunter Rise",
-    "genres": ["RPG", "Экшен"],
-    "steamAppId": 1446780
+    "genres": [
+      "RPG",
+      "Экшен"
+    ],
+    "steamAppId": 1446780,
+    "slug": "monster-hunter-rise-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000029016/b6ca09e9a7f6faf27641f62dabe64c6ff97b4f326aa478379e3c112aa28eb9ab",
+    "description": "The critically acclaimed action-RPG series returns to the Nintendo Switch™! Set in the ninja-inspired land of Kamura Village, explore lush ecosystems and battle fearsome monsters to become the ultimate hunter. It’s been half a century since the last calamity struck, but a terrifying new monster has reared its head and threatens to plunge the land into chaos once again. Hunt solo or in a party with friends to earn rewards that you can use to craft a huge variety of weapons and armor. Brand new gameplay systems such as the high-flying ‘Wire Action’ and your canine companion ‘Palamute’ will add exciting new layers to the already robust combat that Monster Hunter is known for. Whether it’s at home, on the go, online or offline - you’ll always be ready for your next hunt on the Nintendo Switch™!",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Русский",
+      "Китайский (упр.)",
+      "Португальский",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029016/1a2a03fe22db183543ea8c8c96fb48b4524acd16b8d2201eec0931c03d5748d0",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029016/1e2ede299ca4f81feca424858f0ad7d7109e2938e79b1f066c9aad9784e309ff",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029016/eecc90e96e26b6f62705bd11a82b1aede7f0f114ec6139a8c8994f980b59f84a",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029016/d77417414cbb042d8e8243171bcea8c5f879f839d87fb2134d47869236b8f5ed",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029016/fa2016dc15a66c9e150f447c61dcb534cd4a00faa26760da5d79b6c4afde666c",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000029016/9e4ed9941c43122fff2cb00ef99f0796320ab38875f1273fbca8f6de4c84dcc5"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000029016/Video/6f86a2226d533d77f8f4f91ef923be48a0f9c4b88820670e9512be63f9a6a4ae.mp4"
+      },
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000029016/Video/84a351280af03ffe0661ede7ecd6f06c9b7f98ec14b31279e2ee3fbcb6357d6b.mp4"
+      }
+    ]
   },
   {
     "id": "among-us",
     "title": "Among Us",
-    "genres": ["Мультиплеер", "Инди"],
-    "steamAppId": 945360
+    "genres": [
+      "Мультиплеер",
+      "Инди"
+    ],
+    "steamAppId": 945360,
+    "slug": "among-us-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000036098/758ab0b61205081da2466386940752c70e0e5ea43bd39e8b9b13eaa455c69b7e",
+    "description": "Play with 4-15 players online or via local WiFi as you attempt to prepare your spaceship for departure, but beware as one or more random players among the Crew are Impostors bent on killing everyone!",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Нидерландский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000036098/05e547279ce593ace4df772add96dd905bc69b27ad99d44beb6992b963de722b",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000036098/5910f043cc487f510c649244cd8deed977201d41d9f1c4f9bb82e2a3a0186774",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000036098/29cca616366ec45ee1c8b6e8c467a6543e24593a0efb4b6910dc5204dbc7318e",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000036098/b79d75ee161584cac1f0a3a902477005d3aea0c46d0ca7783409dd87d3340303",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000036098/2a172d8699ee134e5d33784abe9de88624b9a7df3fcea0e6b1eb2b6db7fd5c60",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000036098/2d9df9187d12a8c394d08d631dd8a1a2ca01ef47d850b3ded4060622502701a0"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000036098/Video/70c6140ec3bff979dea49f2b4c01b8f39cd7e626c9c6990cec1a9385fb4a2aad.mp4"
+      }
+    ]
   },
   {
     "id": "slay-the-spire",
     "title": "Slay the Spire",
-    "genres": ["Рогалик", "Стратегия"],
-    "steamAppId": 646570
+    "genres": [
+      "Рогалик",
+      "Стратегия"
+    ],
+    "steamAppId": 646570,
+    "slug": "slay-the-spire-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000012389/6d1d0c45eef34e20f352bd2222e036b619fa382f47385f2a8f80c137a523533e",
+    "description": "We fused card games and roguelikes together to make the best single player deckbuilder we could. Craft a unique deck, encounter bizarre creatures, discover relics of immense power, and Slay the Spire! Features: - Dynamic Deck Building: Choose your cards wisely! Discover hundreds of cards to add to your deck with each attempt at climbing the Spire. Select cards that work together to efficiently dispatch foes and reach the top - An Ever-changing Spire: Whenever you embark on a journey up the Spire, the layout differs each time. Choose a risky or safe path, face different enemies, choose different cards, discover different relics, and even fight different bosses! - Powerful Relics to Discover: Powerful items known as relics can be found throughout the Spire. The effects of these relics can greatly enhance your deck through powerful interactions. But beware, obtaining a relic may cost you more than just gold…",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Корейский",
+      "Нидерландский",
+      "Португальский",
+      "Русский",
+      "Китайский (упр.)",
+      "Испанский",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012389/00f00399b623b41e1ac410a65db4208df38d1e48f277be0b8db759354f03d0f2",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012389/c590e34b1d8b83190e1f09c1d59ec0eb3bcdd2298e21734fbcc3a423657736bc",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012389/1c2cdc28ddaae96c5271a0973ca6ee1019c480eeb5ce7a1d7ce6663f7e4409b9",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012389/4094c93062901514c91b84ccb201b0111d064aba41d5aab48edf9b27dccb61ee",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012389/8651ec6dde3dcc2107cb739d1ca8d7b6c346931d863d2eeb87a7d496d14455fb",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000012389/b63943a68c2e5567e018e7404ec75382e704621151e0f4d3e06cd8d123e9832f"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000012389/Video/9f17bf8a46dc3be9320a9d3aea8bdf6a395f7b0bfe409bdc58f9873f5072b413.mp4"
+      }
+    ]
   },
   {
     "id": "overcooked-2",
     "title": "Overcooked! 2",
-    "genres": ["Кооператив", "Симулятор"],
-    "steamAppId": 728880
+    "genres": [
+      "Кооператив",
+      "Симулятор"
+    ],
+    "steamAppId": 728880,
+    "slug": "overcooked-2-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000003402/057249cf707a2a733c876c0eb453bb018ee6ea09f3aea5c350f4d76f70840d00",
+    "description": "Out of the frying pan, into the fire... You’ve saved the world from the Ever Peckish. Now a new threat has arisen and it’s time to get back in the kitchen to stave off the hunger of The Unbread! ONLINE/LOCAL MULTIPLAYER MADNESS - You’ll knead to work together (or against each other) to get the highest score in chaotic local and online multiplayer. Team up with up to 3 other chefs taking a Joy-Con™ controller each or use wireless play across four Nintendo Switch™ consoles. FEAST YOUR EYES ON THIS - Journey across a brand new overworld map by land, sea and air. Get cooking in new themes ranging from sushi restaurants, magic schools, mines and even alien planets! WHET YOUR APPETITE! - Travel the land cooking up a range of new recipes that are sure to cater to any tastes, including sushi, cakes, burgers and pizzas. ROMAINE CALM! - Travel through teleporters, across moving platforms and save time by throwing ingredients across dynamic kitchens that shift and evolve. Some kitchens even whisk",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Русский",
+      "Китайский (упр.)",
+      "Китайский (трад.)"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003402/5a52da67ba949e038d19b583f3587424275c79dfc0766946fbbfbce13ebc9a7f",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003402/f56ee2d4d48205638baf96f8146032cfeb76290d34970a9f48b4165559c5a9ff",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003402/0ecc67b4298ab6171c9a8a8b3dc3377eb65bc4bd094877ef534a35983c0617e0",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003402/43b02178d85638fee4982f5b286c3aae8b91f6034b39e34512ed9ae082ca4e20",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003402/aef514f9a289b2878f684944c6d02bf71998c6a02e09622d6dddf0a771556c95",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000003402/d7b0a55fd80a52fdec0ebbd2f6cfd8d34641f9154bb9286d1a80e51dc50b978f"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000003402/Video/b503e6cc4d2c79d63c47692802df6af30a4b6eca914221310fedd386842e0b9a.mp4"
+      }
+    ]
   },
   {
     "id": "sonic-mania",
     "title": "Sonic Mania",
-    "genres": ["Платформер"],
-    "steamAppId": 584400
+    "genres": [
+      "Платформер"
+    ],
+    "steamAppId": 584400,
+    "slug": "sonic-mania-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000000809/2292c70c99e9a181e9e3a60f42961da13a9e80e5178954bb8c42f5ffda379849",
+    "description": "Experience the ultimate celebration of past and future in Sonic Mania, an all-new 2D Sonic adventure running at a crisp 60FPS with stunning HD retro-style graphics. Multiple playable characters give you the ability to go explosively fast as Sonic, soar as Tails, or power through tough obstacles with Knuckles’ brute strength. You can re-live the Sonic of the past with an exciting new twist on classic zones while fighting against new bosses and Dr. Eggman’s evil robot army. Go head to-head with players in Competition Mode or play in Co-Op Mode with a friend. Sonic Mania was developed by Christian Whitehead, Headcannon, and PagodaWest Games in collaboration with Sonic Team. Welcome to Sonic Mania!",
+    "languages": [
+      "Японский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский",
+      "Корейский",
+      "Китайский (упр.)",
+      "Китайский (трад.)",
+      "Английский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000809/5d975098bc6508d15edcec629c61eedcfd4a3cccd605d9c020448b15715e00a1",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000809/061ad13a1e1d42bec3270dce388bc73ef1d8b3fdf095790cbcdf0a186a945034",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000809/1944d1877701e8079313682bdac3245a3985b439f3d5aeb0e987fd73650e89ec",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000809/bb4a4b116ab368e24f186475bbceae002bb06a28ae05bd2c10bac85569de60f3",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000809/f8e881469ee8131745fdb808f860e96019f6599be3c85d8ea48f0f09c0d6cff5",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000000809/7eabed2cd485b529ffd9d5729796c2f1b318eea67e3fb0768d51415ccdbc2111"
+    ],
+    "videos": [
+      {
+        "url": "https://assets.nintendo.com/video/upload/q_auto/f_auto/store/software/switch/70010000000809/Video/ed8aeed2fd29ed77df072804115e839970746999f6d6768418f927b1acb5bccb.mp4"
+      }
+    ]
   },
   {
     "id": "crash-bandicoot-n-sane-trilogy",
     "title": "Crash Bandicoot N. Sane Trilogy",
-    "genres": ["Платформер"],
-    "steamAppId": 731490
+    "genres": [
+      "Платформер"
+    ],
+    "steamAppId": 731490,
+    "slug": "crash-bandicoot-n-sane-trilogy-switch",
+    "cover": "https://assets.nintendo.com/image/upload/q_auto/f_auto/store/software/switch/70010000002090/ecfc64f339579b17ed8d12d5bdb4acd0cad2811cb2ff7dd0a02ce7e512c2d26a",
+    "description": "Your favorite marsupial, Crash Bandicoot™, is back! He’s enhanced, entranced and ready-to-dance with the N. Sane Trilogy game collection. Now you can experience Crash Bandicoot like never before. Spin, jump, wump and repeat as you take on the epic challenges and adventures through the three games that started it all, Crash Bandicoot™, Crash Bandicoot™ 2: Cortex Strikes Back and Crash Bandicoot™ 3: Warped. Relive all your favorite Crash moments in their fully-remastered graphical glory and get ready to put some UMPH in your WUMP! Crash Bandicoot™ N. Sane Trilogy Stormy Ascent Level Experience the notorious Stormy Ascent level from the original Crash Bandicoot game. Previously unfinished and unreleased, this level will challenge even the most hardcore of Crash fans! Do you have what it takes to tackle the fast retracting steps, vial throwing lab assistants, flying birds, moving platforms and iron spikes? Crash Bandicoot N. Sane Trilogy Future Tense Level Play the first-ever NEW level bui",
+    "languages": [
+      "Японский",
+      "Английский",
+      "Французский",
+      "Немецкий",
+      "Итальянский",
+      "Испанский"
+    ],
+    "screenshots": [
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002090/1dff950f394fd2ec07041714356a49ae458d843cea934dcdc9bfaedcfa72df06",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002090/6d325c18418469adf70d33dc755413756409a3b98b10a02d243579628ceb242d",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002090/5bfaa279958dff69eebd5261ba9f688ad7f62fe4d4b9f262e80c631d4bad8307",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002090/14324b01ecaeab0efb26bd13a838948866ed2dd8d118252ec954e6e8c568b0b7",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002090/5cee44b179e1f5680cf5db4fe2f3c95bdf4adde32fe76100095d659a59271a86",
+      "https://assets.nintendo.com/image/upload/q_auto/f_auto/w_1280/store/software/switch/70010000002090/fbbaf141423b0d7f478fe5342d303672fbe73eb385aadb13e9c30907e19842d3"
+    ]
   }
 ]

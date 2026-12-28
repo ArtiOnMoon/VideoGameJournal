@@ -43,13 +43,13 @@ import { ExportSurveyDialog } from "./export-survey-dialog";
 import { ImportDialog } from "./import-dialog";
 import { RecommendationsCarousel } from "./recommendations-carousel";
 import { SwitchLibraryDialog } from "./switch-library-dialog";
-import type { CatalogGame } from "@/lib/game-catalog";
+import type { SelectionGame } from "@/lib/game-selection";
+import { selectionToEntry } from "@/lib/game-selection";
 import {
   loadPcProfile,
   savePcProfile,
   type PcProfile,
 } from "@/lib/pc-hardware";
-import { catalogGameToEntry } from "@/lib/recommendations";
 import {
   switchGameToEntry,
   type SwitchGame,
@@ -97,6 +97,18 @@ async function enrichEntryFromSteam(
           ? details.languages
           : [];
     const genres = Array.isArray(details.genres) ? details.genres : [];
+    const screenshots =
+      current.screenshots.length > 0
+        ? current.screenshots
+        : Array.isArray(details.screenshots)
+          ? details.screenshots
+          : [];
+    const videos =
+      current.videos.length > 0
+        ? current.videos
+        : Array.isArray(details.videos)
+          ? details.videos
+          : [];
     const next: GameEntry = {
       ...current,
       steamAppId: current.steamAppId ?? appId,
@@ -108,6 +120,8 @@ async function enrichEntryFromSteam(
         (typeof details.description === "string" ? details.description : null),
       languages,
       pcRequirements: current.pcRequirements ?? details.pcRequirements ?? null,
+      screenshots,
+      videos,
       tags: mergeTags(current.tags, genres),
     };
     const changed =
@@ -115,6 +129,8 @@ async function enrichEntryFromSteam(
       next.description !== current.description ||
       next.languages !== current.languages ||
       next.pcRequirements !== current.pcRequirements ||
+      next.screenshots !== current.screenshots ||
+      next.videos !== current.videos ||
       next.tags.join("|") !== current.tags.join("|");
     if (changed) updateEntry(next);
   } catch {
@@ -165,7 +181,8 @@ export function GamingDiaryApp() {
         entry.steamAppId !== null &&
         (!entry.description ||
           entry.languages.length === 0 ||
-          entry.pcRequirements === null)
+          entry.pcRequirements === null ||
+          (entry.screenshots.length === 0 && entry.videos.length === 0))
     );
     if (pending.length === 0) return;
     let cancelled = false;
@@ -299,8 +316,8 @@ export function GamingDiaryApp() {
           candidate.title.trim().toLowerCase()
     );
 
-  const addRecommendedToBacklog = (game: CatalogGame) => {
-    const candidate = catalogGameToEntry(game, "planned");
+  const addRecommendedToBacklog = (game: SelectionGame) => {
+    const candidate = selectionToEntry(game, "planned");
     const existing = findExistingEntry(candidate);
     if (existing) {
       toast.info(

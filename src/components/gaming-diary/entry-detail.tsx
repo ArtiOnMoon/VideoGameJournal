@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { GameCover } from "@/components/game-cover";
+import { GameMediaGallery } from "@/components/gaming-diary/game-media-gallery";
 import {
   CRITERIA,
   PLATFORMS,
@@ -209,6 +210,12 @@ export function EntryDetail({
             </p>
           </div>
         )}
+
+        <GameMediaGallery
+          title={entry.title}
+          screenshots={entry.screenshots}
+          videos={entry.videos}
+        />
 
         {entry.languages.length > 0 && (
           <div className="space-y-1.5">

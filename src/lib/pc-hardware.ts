@@ -5,15 +5,15 @@ export type HardwareFilter = "all" | "minimum" | "recommended";
 export interface PcProfile {
   ramGb: number;
   vramGb: number;
-  storageGb: number;
   gpu: string;
+  cpu: string;
 }
 
 export const DEFAULT_PC_PROFILE: PcProfile = {
   ramGb: 16,
   vramGb: 8,
-  storageGb: 120,
   gpu: "RTX 3060",
+  cpu: "Ryzen 5 3600",
 };
 
 const PROFILE_STORAGE_KEY = "gaming-diary:pc-profile:v1";
@@ -30,11 +30,14 @@ export function normalizePcProfile(raw: unknown): PcProfile {
   return {
     ramGb: clampNumber(rec.ramGb, DEFAULT_PC_PROFILE.ramGb, 2048),
     vramGb: clampNumber(rec.vramGb, DEFAULT_PC_PROFILE.vramGb, 512),
-    storageGb: clampNumber(rec.storageGb, DEFAULT_PC_PROFILE.storageGb, 100000),
     gpu:
       typeof rec.gpu === "string"
         ? rec.gpu.trim().slice(0, 80)
         : DEFAULT_PC_PROFILE.gpu,
+    cpu:
+      typeof rec.cpu === "string"
+        ? rec.cpu.trim().slice(0, 80)
+        : DEFAULT_PC_PROFILE.cpu,
   };
 }
 
@@ -110,26 +113,88 @@ const GPU_TIERS: { pattern: RegExp; tier: number }[] = [
   },
 ];
 
-function detectedGpuTiers(textValue: string): number[] {
+/**
+ * Грубая шкала производительности процессоров (1–10).
+ * Как и для GPU, неизвестные модели игнорируются, чтобы не отсеивать игры
+ * ошибочно; сравниваются только распознанные CPU.
+ */
+const CPU_TIERS: { pattern: RegExp; tier: number }[] = [
+  {
+    pattern:
+      /(?:i9[\s-]?(?:13900|14900)|ultra\s*9|ryzen\s*9\s*(?:7900|7950|9900|9950)|ryzen\s*7\s*(?:9800x3d|7800x3d))/i,
+    tier: 10,
+  },
+  {
+    pattern:
+      /(?:i7[\s-]?(?:12700|13700|14700)|i9[\s-]?(?:11900|12900|10900)|ultra\s*7|ryzen\s*9\s*(?:3900|3950|5900|5950)|ryzen\s*7\s*(?:5700x3d|5800x3d|7700|9700))/i,
+    tier: 9,
+  },
+  {
+    pattern:
+      /(?:i5[\s-]?(?:12600|13600|14600)|i7[\s-]?(?:10700|11700)|ryzen\s*7\s*(?:3700|3800|5700|5800)|ryzen\s*5\s*(?:7600|9600))/i,
+    tier: 8,
+  },
+  {
+    pattern:
+      /(?:i5[\s-]?(?:10400|11400|12400|13400|14400)|i7[\s-]?(?:7700|8700|9700)|ryzen\s*5\s*(?:3600|5500|5600)|ryzen\s*3\s*3300)/i,
+    tier: 7,
+  },
+  {
+    pattern:
+      /(?:i3[\s-]?(?:12100|13100|14100)|i5[\s-]?(?:8400|8600|9400|9600)|i7[\s-]?(?:6700|7700)|ryzen\s*5\s*(?:1600|2600|4500)|ryzen\s*3\s*(?:3100|4100|4300|5300))/i,
+    tier: 6,
+  },
+  {
+    pattern:
+      /(?:i5[\s-]?(?:6500|6600|7500)|i7[\s-]?(?:4770|4790)|ryzen\s*5\s*1500|ryzen\s*5\s*1400|ryzen\s*3\s*(?:2200g|3200g))/i,
+    tier: 5,
+  },
+  {
+    pattern:
+      /(?:i3[\s-]?(?:8100|9100|10100|10300)|i5[\s-]?(?:4460|4570|4590)|fx[\s-]?(?:8350|8370)|ryzen\s*3\s*(?:1200|1300))/i,
+    tier: 4,
+  },
+  {
+    pattern:
+      /(?:i3[\s-]?(?:4130|4150|4160|6100)|i5[\s-]?(?:2400|2500|3470|3570)|fx[\s-]?(?:6300|6350|8320)|pentium\s*g4560)/i,
+    tier: 3,
+  },
+  {
+    pattern:
+      /(?:core\s*2\s*(?:quad|duo)|phenom\s*ii|athlon\s*(?:ii|x4)|pentium|celeron|dual\s*core)/i,
+    tier: 2,
+  },
+];
+
+function detectedTiers(
+  textValue: string,
+  table: { pattern: RegExp; tier: number }[]
+): number[] {
   const tiers: number[] = [];
-  for (const segment of textValue.split(/[\/,;]|\s+или\s+|\s+or\s+/i)) {
-    const segmentTiers = GPU_TIERS.filter(({ pattern }) =>
-      pattern.test(segment)
-    ).map(({ tier }) => tier);
+  for (const segment of textValue.split(/[\/,;()]|\s+или\s+|\s+or\s+/i)) {
+    const segmentTiers = table
+      .filter(({ pattern }) => pattern.test(segment))
+      .map(({ tier }) => tier);
     if (segmentTiers.length > 0) tiers.push(Math.max(...segmentTiers));
   }
   return tiers;
 }
 
-/** Для профиля пользователя берём максимум из распознанных GPU. */
-function userGpuTier(gpu: string): number | null {
-  const tiers = detectedGpuTiers(gpu);
+/** Для профиля пользователя берём максимум из распознанных компонентов. */
+function userTier(
+  value: string,
+  table: { pattern: RegExp; tier: number }[]
+): number | null {
+  const tiers = detectedTiers(value, table);
   return tiers.length > 0 ? Math.max(...tiers) : null;
 }
 
 /** В требованиях Steam перечислены альтернативы — достаточно самой слабой из них. */
-function requiredGpuTier(gpu: string): number | null {
-  const tiers = detectedGpuTiers(gpu);
+function requiredTier(
+  value: string,
+  table: { pattern: RegExp; tier: number }[]
+): number | null {
+  const tiers = detectedTiers(value, table);
   return tiers.length > 0 ? Math.min(...tiers) : null;
 }
 
@@ -141,12 +206,16 @@ export function matchesRequirementSpec(
 
   if (spec.ramGb !== null && profile.ramGb < spec.ramGb) return false;
   if (spec.vramGb !== null && profile.vramGb < spec.vramGb) return false;
-  if (spec.storageGb !== null && profile.storageGb < spec.storageGb) {
-    return false;
-  }
+  // Место на диске больше не обязательное условие: его легко освободить,
+  // и в Steam оно часто указано в разных форматах.
   if (spec.gpu) {
-    const required = requiredGpuTier(spec.gpu);
-    const mine = userGpuTier(profile.gpu);
+    const required = requiredTier(spec.gpu, GPU_TIERS);
+    const mine = userTier(profile.gpu, GPU_TIERS);
+    if (required !== null && mine !== null && mine < required) return false;
+  }
+  if (spec.cpu) {
+    const required = requiredTier(spec.cpu, CPU_TIERS);
+    const mine = userTier(profile.cpu, CPU_TIERS);
     if (required !== null && mine !== null && mine < required) return false;
   }
   // Если в требованиях только текст без распознанных чисел/моделей,

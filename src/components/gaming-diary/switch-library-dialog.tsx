@@ -132,6 +132,7 @@ export function SwitchLibraryDialog({
                 >
                   <GameCover
                     appId={game.steamAppId ?? null}
+                    src={game.cover}
                     title={game.title}
                     quality="capsule"
                     className="aspect-[16/10] w-28 shrink-0 rounded-lg border sm:w-32"

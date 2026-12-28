@@ -10,6 +10,7 @@ import {
   Pencil,
   Play,
   Trash2,
+  Video,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -154,6 +155,15 @@ export function EntryCard({
                   {formatLanguages(entry.languages)}
                 </span>
               )}
+              {entry.videos.length > 0 && (
+                <span
+                  className="inline-flex items-center gap-1"
+                  title={`Видео: ${entry.videos.length}`}
+                >
+                  <Video className="h-3 w-3" aria-hidden />
+                  {entry.videos.length}
+                </span>
+              )}
             </div>
             <p className="mt-1 text-xs font-medium text-muted-foreground">
               {scoreLabel(score)}
@@ -217,6 +227,28 @@ export function EntryCard({
               {entry.description}
             </p>
           )}
+        </button>
+      )}
+
+      {entry.screenshots.length > 0 && (
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label={`Открыть скриншоты: ${entry.title}`}
+          className="mt-3 grid grid-cols-3 gap-1.5 overflow-hidden rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {entry.screenshots.slice(0, 3).map((src, index) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={`${src}-${index}`}
+              src={src}
+              alt={`Скриншот ${index + 1}: ${entry.title}`}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              className="aspect-video w-full rounded-md border object-cover transition-opacity hover:opacity-90"
+            />
+          ))}
         </button>
       )}
 

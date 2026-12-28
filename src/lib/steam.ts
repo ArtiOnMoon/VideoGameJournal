@@ -1,4 +1,5 @@
 import type {
+  GameVideo,
   PcRequirementSpec,
   PcRequirements,
 } from "./gaming-diary-types";
@@ -143,6 +144,59 @@ function parseLanguages(value: unknown): string[] {
   return result;
 }
 
+function parseScreenshots(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const url = text(item.path_full);
+    if (!url || !url.startsWith("https://") || seen.has(url)) continue;
+    seen.add(url);
+    result.push(url);
+    if (result.length >= 8) break;
+  }
+  return result;
+}
+
+function firstHttps(...values: unknown[]): string | null {
+  for (const value of values) {
+    const url = text(value);
+    if (url && url.startsWith("https://")) return url;
+  }
+  return null;
+}
+
+/** Трейлеры Steam: сейчас API отдаёт HLS/DASH, но поддерживаем и старые mp4/webm. */
+function parseVideos(value: unknown): GameVideo[] {
+  if (!Array.isArray(value)) return [];
+  const seen = new Set<string>();
+  const result: GameVideo[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const mp4 = isRecord(item.mp4) ? item.mp4 : {};
+    const webm = isRecord(item.webm) ? item.webm : {};
+    const url = firstHttps(
+      item.hls_h264,
+      mp4.max,
+      mp4["480"],
+      webm.max,
+      webm["480"]
+    );
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    const poster = firstHttps(item.thumbnail);
+    const name = text(item.name);
+    result.push({
+      url,
+      poster,
+      name: name ? name.slice(0, 160) : null,
+    });
+    if (result.length >= 3) break;
+  }
+  return result;
+}
+
 function parseGb(value: string): number | null {
   // Ловит "12 GB RAM", "60 GB", "60 SSD GB", "8GB", "1 TB"
   const match = value.match(
@@ -282,6 +336,8 @@ async function requestGameDetails(
       genres: parseGenres(entry.data),
       languages: parseLanguages(entry.data.supported_languages),
       pcRequirements: parsePcRequirements(entry.data.pc_requirements),
+      screenshots: parseScreenshots(entry.data.screenshots),
+      videos: parseVideos(entry.data.movies),
     };
   } catch (error) {
     console.error("Steam appdetails request failed:", error);

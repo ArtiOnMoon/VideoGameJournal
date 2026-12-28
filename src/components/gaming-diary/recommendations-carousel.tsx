@@ -12,9 +12,12 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { GameCover } from "@/components/game-cover";
-import { staticCatalog, type CatalogGame } from "@/lib/game-catalog";
+import { staticCatalog } from "@/lib/game-catalog";
+import {
+  allSelectionGames,
+  type SelectionGame,
+} from "@/lib/game-selection";
 import { buildRecommendations } from "@/lib/recommendations";
-import { steamStoreUrl } from "@/lib/steam-covers";
 import type { GameEntry } from "@/lib/gaming-diary-types";
 
 export function RecommendationsCarousel({
@@ -22,10 +25,10 @@ export function RecommendationsCarousel({
   onAddToBacklog,
 }: {
   entries: GameEntry[];
-  onAddToBacklog: (game: CatalogGame) => void;
+  onAddToBacklog: (game: SelectionGame) => void;
 }) {
   const recommendations = useMemo(
-    () => buildRecommendations(entries, staticCatalog(), 12),
+    () => buildRecommendations(entries, allSelectionGames(staticCatalog()), 12),
     [entries]
   );
 
@@ -44,18 +47,23 @@ export function RecommendationsCarousel({
         <CarouselContent className="-ml-3 py-1">
           {recommendations.map(({ game, reason }) => (
             <CarouselItem
-              key={game.appid}
+              key={game.key}
               className="basis-full pl-3 sm:basis-1/2 lg:basis-1/3"
             >
               <div className="flex h-full flex-col overflow-hidden rounded-xl border bg-card shadow-sm">
-                <div className="aspect-[16/9] w-full bg-muted">
+                <div className="relative aspect-[16/9] w-full bg-muted">
                   <GameCover
-                    appId={game.appid}
+                    appId={game.steamAppId}
                     src={game.cover}
                     title={game.title}
                     quality="capsule"
                     className="h-full w-full"
                   />
+                  {game.platform === "nintendo" && (
+                    <span className="absolute left-2 top-2 rounded-full bg-background/90 px-2 py-0.5 text-[10px] font-semibold text-foreground shadow-sm">
+                      Nintendo Switch
+                    </span>
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col gap-1.5 p-3">
                   <h3 className="line-clamp-2 text-sm font-semibold leading-snug">
@@ -84,16 +92,20 @@ export function RecommendationsCarousel({
                       <ListPlus className="h-3.5 w-3.5" aria-hidden />
                       Хочу поиграть
                     </Button>
-                    <a
-                      href={steamStoreUrl(game.appid)}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`Открыть «${game.title}» в Steam`}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
-                    >
-                      Steam
-                      <ExternalLink className="h-3 w-3" aria-hidden />
-                    </a>
+                    {game.storeUrl && (
+                      <a
+                        href={game.storeUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label={`Открыть «${game.title}» в ${
+                          game.platform === "nintendo" ? "Nintendo" : "Steam"
+                        }`}
+                        className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+                      >
+                        {game.platform === "nintendo" ? "Nintendo" : "Steam"}
+                        <ExternalLink className="h-3 w-3" aria-hidden />
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
