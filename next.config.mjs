@@ -1,29 +1,41 @@
 /** @type {import('next').NextConfig} */
+const isStaticExport = process.env.STATIC_EXPORT === "true";
+const pagesBasePath = "/VideoGameJournal";
+
 const nextConfig = {
-  async headers() {
-    return [
-      {
-        // Apply to all pages in the app
-        source: "/:path*",
-        headers: [
-          {
-            key: "Content-Security-Policy",
-            // Allow any site to embed this page in an <iframe>
-            value: "frame-ancestors *;",
-          },
-          // NOTE: X-Frame-Options is legacy and does not support a wildcard;
-          // if your platform injects X-Frame-Options: SAMEORIGIN you may need
-          // to remove/override it via platform settings.
-        ],
-      },
-    ];
-  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "**.steamstatic.com" },
       { protocol: "https", hostname: "steamcdn-a.akamaihd.net" },
     ],
+    ...(isStaticExport ? { unoptimized: true } : {}),
   },
+
+  ...(isStaticExport
+    ? {
+        // Режим для GitHub Pages
+        output: "export",
+        basePath: pagesBasePath,
+        trailingSlash: true,
+        // next/image с unoptimized сам не добавляет basePath
+        env: { NEXT_PUBLIC_BASE_PATH: pagesBasePath },
+      }
+    : {
+        // Обычный (серверный) режим — headers работают только здесь
+        async headers() {
+          return [
+            {
+              source: "/:path*",
+              headers: [
+                {
+                  key: "Content-Security-Policy",
+                  value: "frame-ancestors *;",
+                },
+              ],
+            },
+          ];
+        },
+      }),
 };
 
 export default nextConfig;
