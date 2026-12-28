@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gh *)",
+      "Bash(git ls-remote *)",
+      "Bash(bun *)",
+      "Bash(node *)"
+    ]
+  },
+  "$version": 4
+}

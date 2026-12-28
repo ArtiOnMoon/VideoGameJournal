@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ServiceWorkerRegister } from "@/components/service-worker-register";
 import site from "./site.json";
 import "./globals.css";
 
@@ -15,6 +16,15 @@ export const metadata: Metadata = {
   ...(site.url ? { metadataBase: new URL(site.url) } : {}),
   title: site.title,
   description: site.description,
+  applicationName: site.title,
+  icons: {
+    icon: "/icon-512.png",
+    apple: "/icon-512.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#020817",
 };
 
 export default function RootLayout({
@@ -38,6 +48,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
+          <ServiceWorkerRegister />
         </ThemeProvider>
       </body>
     </html>
